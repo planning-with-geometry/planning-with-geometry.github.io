@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planning With Geometry: Designing Algorithms Through Probabilistic Inference</title>
+
+  <!-- Academic Fonts (upright only — KaTeX handles math typography) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- KaTeX for publication-grade math -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false });"></script>
+
+  <!-- Font Awesome 6 for academic metadata icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f7fb;
+      --surface-hover: #f1eef8;
+      --border: #e3dfee;
+      --border-strong: #c6bedd;
+      --ink: #1a1628;
+      --ink-muted: #524c66;
+      --ink-light: #7c7592;
+      --purple: #462d8c;
+      --purple-soft: rgba(70, 45, 140, 0.10);
+
+      /* Geometry accent palette */
+      --c-w2: #462d8c;        /* 2-Wasserstein: paper indigo */
+      --c-pw2: #0f766e;       /* Preconditioned 2-Wasserstein: deep teal */
+      --c-fr: #b45309;        /* Fisher-Rao: warm amber-ochre */
+      --c-wfr: #9d174d;       /* Wasserstein-Fisher-Rao: muted crimson */
+      --c-bw: #1d4ed8;        /* Bures-Wasserstein (Gaussian VI): cobalt blue */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 32px 28px 64px;
+    }
+
+    /* =====================================================================
+       Paper Title & Author Header Section (Academic)
+       ===================================================================== */
+    .paper-hero {
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+    }
+
+    .paper-kicker {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--purple);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    h1.paper-title {
+      font-size: 31px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      line-height: 1.22;
+      max-width: 920px;
+    }
+
+    .paper-author-row {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 22px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .author-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .author-name i {
+      font-size: 13.5px;
+      color: var(--purple);
+    }
+
+    .meta-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--purple);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(70, 45, 140, 0.28);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .meta-link i {
+      font-size: 12.5px;
+      opacity: 0.85;
+    }
+
+    .meta-link:hover {
+      color: #2f1c66;
+      border-bottom-color: #2f1c66;
+    }
+
+    .draft-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      background: var(--purple);
+      color: #ffffff;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: 5px;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .draft-btn:hover {
+      background: #352070;
+    }
+
+    .draft-btn i {
+      font-size: 13px;
+    }
+
+    .paper-eq-bar {
+      margin-top: 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      font-size: 14.5px;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    .paper-eq-label {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       Main Interactive Block (Geometry Row Above Plot)
+       ===================================================================== */
+    .interactive-block {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Geometry Selector Row */
+    .geo-selector-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .geo-intro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 16px;
+      padding: 0 2px;
+    }
+
+    .geo-intro-text {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .geo-intro-text strong {
+      color: var(--purple);
+      font-weight: 600;
+    }
+
+    .geo-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 1120px) {
+      .geo-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .geo-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .geo-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-label {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px 2px;
+    }
+
+    .geo-card {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      user-select: none;
+    }
+
+    .geo-card:hover {
+      background: var(--surface);
+      border-color: var(--border-strong);
+    }
+
+    .geo-card.active {
+      background: var(--surface);
+      border-color: var(--accent, var(--purple));
+      box-shadow: 0 2px 8px rgba(70, 45, 140, 0.08);
+    }
+
+    .geo-card input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .big-radio {
+      flex-shrink: 0;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .big-radio::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent, var(--purple));
+      opacity: 0;
+      transform: scale(0.4);
+      transition: all 0.15s ease;
+    }
+
+    .geo-card.active .big-radio {
+      border-color: var(--accent, var(--purple));
+    }
+
+    .geo-card.active .big-radio::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .geo-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .geo-header {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .geo-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .geo-rule {
+      font-size: 12.5px;
+      color: var(--accent, var(--purple));
+      white-space: nowrap;
+    }
+
+    .geo-desc {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.38;
+      margin-top: 5px;
+    }
+
+    /* Controls toolbar (horizontal above plot) */
+    .controls-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 24px;
+      padding: 11px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 0;
+    }
+
+    .controls-panel .slider-row {
+      flex: 1;
+      min-width: 190px;
+      margin-top: 0;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 8px 10px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    .btn.primary {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: #352070;
+    }
+
+    .slider-row {
+      margin-top: 10px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .slider-head span.val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--purple);
+      cursor: pointer;
+    }
+
+    /* Right Column */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .viz-frame {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .viz-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .viz-title {
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .viz-hint {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11.5px;
+      color: var(--ink-light);
+    }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: 1.28fr 0.92fr;
+      min-height: 460px;
+    }
+
+    @media (max-width: 780px) {
+      .canvas-grid {
+        grid-template-columns: 1fr;
+      }
+      .panel-3d {
+        border-right: none !important;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .panel-3d {
+      position: relative;
+      border-right: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .panel-plan {
+      position: relative;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-caption {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .panel-caption .cap-main {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .panel-caption .cap-sub {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      color: var(--ink-light);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #canvas3d {
+      cursor: grab;
+      height: 465px;
+      touch-action: none;
+    }
+
+    #canvas3d:active {
+      cursor: grabbing;
+    }
+
+    #canvasPlan {
+      height: 325px;
+    }
+
+    /* Well occupancy bar */
+    .well-stats {
+      border-top: 1px solid var(--border);
+      padding: 10px 14px 12px;
+      background: var(--surface);
+      flex: 1;
+    }
+
+    .well-stats-title {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .well-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .well-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 6px;
+      text-align: center;
+    }
+
+    .well-sym {
+      font-size: 12.5px;
+      color: var(--purple);
+      letter-spacing: 1px;
+      line-height: 1.1;
+    }
+
+    .well-bar-track {
+      height: 5px;
+      background: #eeeaf6;
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 5px 0 4px;
+    }
+
+    .well-bar-fill {
+      height: 100%;
+      width: 25%;
+      background: var(--purple);
+      border-radius: 3px;
+      transition: width 0.12s linear;
+    }
+
+    .well-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Figure caption */
+    .figure-caption {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      padding: 0 2px;
+      line-height: 1.6;
+    }
+
+    .figure-caption strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       Citation Section (End of Page)
+       ===================================================================== */
+    .citation-section {
+      margin-top: 44px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .citation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .citation-title {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    .copy-btn.copied {
+      background: #ecfdf5;
+      border-color: #059669;
+      color: #047857;
+    }
+
+    .bibtex-block {
+      background: #f8f7fb;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* =====================================================================
+       Mobile Adjustments
+       ===================================================================== */
+    @media (max-width: 600px) {
+      .page {
+        padding: 18px 14px 44px;
+      }
+      h1.paper-title {
+        font-size: 22px;
+      }
+      .paper-author-row {
+        font-size: 12.5px;
+        gap: 8px 14px;
+      }
+      #canvas3d {
+        height: 340px;
+      }
+      #canvasPlan {
+        height: 255px;
+      }
+      .viz-topbar {
+        padding: 9px 12px;
+      }
+      .panel-caption {
+        top: 8px;
+        left: 10px;
+      }
+      .panel-caption .cap-main {
+        font-size: 13.5px;
+      }
+      .bibtex-block {
+        font-size: 11px;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- =================================================================
+         Paper Header: Title, Author, Email, Draft Link
+         ================================================================= -->
+    <header class="paper-hero">
+      <h1 class="paper-title">Planning With Geometry: Designing Algorithms Through Probabilistic Inference</h1>
+
+      <div class="paper-author-row">
+        <span class="author-name"><i class="fa-solid fa-user" aria-hidden="true"></i>Amirabbas Asadi</span>
+        <a class="meta-link" href="https://amirabbasasadi.github.io" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe" aria-hidden="true"></i>amirabbasasadi.github.io</a>
+        <a class="meta-link" href="mailto:amir.asadi78@sharif.edu"><i class="fa-regular fa-envelope" aria-hidden="true"></i>amir.asadi78@sharif.edu</a>
+        <a class="draft-btn" href="https://www.alphaxiv.org/en/pdf/2611.planning-geometry-probabilistic-inference" target="_blank" rel="noopener noreferrer">
+          <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+          Draft (PDF)
+        </a>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         Interactive Tutorial Block
+         ================================================================= -->
+    <section class="interactive-block">
+      <!-- TOP ROW: Geometries (Radio Selection) -->
+      <div class="geo-selector-section">
+        <div class="geo-intro">
+          <p class="geo-intro-text">
+            <strong>Choose a Geometry:</strong> Selecting a geometry means selecting an inference algorithm and selecting a planning method.
+          </p>
+        </div>
+
+        <div class="geo-row" role="radiogroup" aria-label="Inference Geometries">
+          <label class="geo-card active" style="--accent: var(--c-w2);" data-geo="w2">
+            <input type="radio" name="geometry" id="rad-w2" value="w2" checked />
+            <span class="big-radio" aria-hidden="true"></span>
+            <div class="geo-info">
+              <div class="geo-header">
+                <span class="geo-name">2-Wasserstein</span>
+                <span class="geo-rule">$(-g_\rho,\, 0)$</span>
+              </div>
+              <div class="geo-desc">Isotropic overdamped Langevin transport; particles diffuse across potential barriers.</div>
+            </div>
+          </label>
+
+          <label class="geo-card" style="--accent: var(--c-pw2);" data-geo="pw2">
+            <input type="radio" name="geometry" id="rad-pw2" value="pw2" />
+            <span class="big-radio" aria-hidden="true"></span>
+            <div class="geo-info">
+              <div class="geo-header">
+                <span class="geo-name">Preconditioned 2-Wasserstein</span>
+                <span class="geo-rule">$(-M g_\rho,\, 0)$</span>
+              </div>
+              <div class="geo-desc">Anisotropic mobility $M$ accelerates exploration along route-switching directions.</div>
+            </div>
+          </label>
+
+          <label class="geo-card" style="--accent: var(--c-fr);" data-geo="fr">
+            <input type="radio" name="geometry" id="rad-fr" value="fr" />
+            <span class="big-radio" aria-hidden="true"></span>
+            <div class="geo-info">
+              <div class="geo-header">
+                <span class="geo-name">Fisher–Rao</span>
+                <span class="geo-rule">$(0,\, -\bar{f}_\rho)$</span>
+              </div>
+              <div class="geo-desc">Particle positions stay fixed while weights shift probability mass between wells.</div>
+            </div>
+          </label>
+
+          <label class="geo-card" style="--accent: var(--c-wfr);" data-geo="wfr">
+            <input type="radio" name="geometry" id="rad-wfr" value="wfr" />
+            <span class="big-radio" aria-hidden="true"></span>
+            <div class="geo-info">
+              <div class="geo-header">
+                <span class="geo-name">Wasserstein–Fisher–Rao</span>
+                <span class="geo-rule">$(-g_\rho,\, -\eta\bar{f}_\rho)$</span>
+              </div>
+              <div class="geo-desc">Particles refine positions and reweight simultaneously without crossing barriers.</div>
+            </div>
+          </label>
+
+          <label class="geo-card" style="--accent: var(--c-bw);" data-geo="bw">
+            <input type="radio" name="geometry" id="rad-bw" value="bw" />
+            <span class="big-radio" aria-hidden="true"></span>
+            <div class="geo-info">
+              <div class="geo-header">
+                <span class="geo-name">Bures–Wasserstein (Gaussian VI)</span>
+                <span class="geo-rule">$\mathcal{N}(\mu, \Sigma)$</span>
+              </div>
+              <div class="geo-desc">Variational inference on Gaussians; a quadratic wireframe fits the local basin.</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Simulation Controls Toolbar -->
+        <div class="controls-panel">
+          <div class="btn-row">
+            <button class="btn primary" id="btn-toggle">Pause</button>
+            <button class="btn" id="btn-reset">Reset</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-head">
+              <span>Temperature $T$</span>
+              <span class="val" id="val-T">0.65</span>
+            </div>
+            <input type="range" id="slider-T" min="0.20" max="1.60" step="0.05" value="0.65" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head">
+              <span>Obstacle Penalty $\lambda$</span>
+              <span class="val" id="val-lam">4.0</span>
+            </div>
+            <input type="range" id="slider-lam" min="1.0" max="6.0" step="0.2" value="4.0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN PLOT: 3D Wireframe + Density Heatmap + Plan Schematic -->
+      <main class="right-col">
+        <div class="viz-frame">
+          <div class="viz-topbar">
+            <div class="viz-title">Potential Wireframe, Gibbs Density &amp; Candidate Plans</div>
+            <div class="viz-hint">Drag 3D view to orbit · Base plane shows density $\pi_\lambda \propto e^{-U_\lambda/T}$</div>
+          </div>
+
+          <div class="canvas-grid">
+            <!-- 3D Wireframe + Density Heatmap Canvas -->
+            <div class="panel-3d">
+              <div class="panel-caption">
+                <div class="cap-main">$U_\lambda(y_1, y_2)$ over $\pi_\lambda(y_1, y_2)$</div>
+                <div class="cap-sub">Four metastable basins: ▲▲, ▲▼, ▼▲, ▼▼</div>
+              </div>
+              <canvas id="canvas3d"></canvas>
+            </div>
+
+            <!-- Plan Schematic + Well Mass -->
+            <div class="panel-plan">
+              <div class="panel-caption">
+                <div class="cap-main">Planning Problem</div>
+                <div class="cap-sub">▲ above &nbsp;·&nbsp; ▼ below &nbsp;·&nbsp; obstacles $x_1, x_2$</div>
+              </div>
+              <canvas id="canvasPlan"></canvas>
+
+              <div class="well-stats">
+                <div class="well-stats-title">
+                  <span>Mass by Route Class</span>
+                  <span id="active-geo-label" style="text-transform:none; letter-spacing:0; font-weight:500;">2-Wasserstein</span>
+                </div>
+                <div class="well-bars">
+                  <div class="well-item">
+                    <div class="well-sym">▲▲</div>
+                    <div class="well-bar-track"><div class="well-bar-fill" id="bar-pp"></div></div>
+                    <div class="well-pct" id="pct-pp">25%</div>
+                  </div>
+                  <div class="well-item">
+                    <div class="well-sym">▲▼</div>
+                    <div class="well-bar-track"><div class="well-bar-fill" id="bar-pm"></div></div>
+                    <div class="well-pct" id="pct-pm">25%</div>
+                  </div>
+                  <div class="well-item">
+                    <div class="well-sym">▼▲</div>
+                    <div class="well-bar-track"><div class="well-bar-fill" id="bar-mp"></div></div>
+                    <div class="well-pct" id="pct-mp">25%</div>
+                  </div>
+                  <div class="well-item">
+                    <div class="well-sym">▼▼</div>
+                    <div class="well-bar-track"><div class="well-bar-fill" id="bar-mm"></div></div>
+                    <div class="well-pct" id="pct-mm">25%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="figure-caption">
+          <strong>Figure 1.</strong>
+          Each point $y = (y_1, y_2)$ on the 3D potential wireframe corresponds to a candidate plan passing above (▲) or below (▼) obstacles $x_1$ and $x_2$.
+          The base heatmap displays the Gibbs target density $\pi_\lambda(y) \propto \exp(-U_\lambda(y)/T)$ with projected particle trajectories.
+          Enabling <strong>Bures–Wasserstein (Gaussian VI)</strong> overlays the evolving Gaussian quadratic wireframe $\mathcal{N}(\mu, \Sigma)$ and its $1\sigma, 2\sigma$ covariance ellipses.
+        </p>
+
+        <div class="paper-eq-bar" style="margin-top: 16px;">
+          <span class="paper-eq-label">Two-Obstacle Potential ($K = 2$)</span>
+          <span>$U_\lambda(y_1, y_2) = \frac{1}{2}\beta(y_1^2 + y_2^2) + \frac{1}{2}\kappa\big(y_1^2 + (y_2 - y_1)^2 + y_2^2\big) + \sum_{i=1}^{2}\lambda_i \exp\!\big(-\frac{y_i^2}{2\sigma^2}\big)$</span>
+        </div>
+      </main>
+    </section>
+
+    <!-- =================================================================
+         Citation Section
+         ================================================================= -->
+    <section class="citation-section">
+      <div class="citation-header">
+        <h2 class="citation-title">Citation</h2>
+        <button class="copy-btn" id="btn-copy-bib" type="button">Copy BibTeX</button>
+      </div>
+      <pre class="bibtex-block" id="bibtex-code">@misc{2611.planning-geometry-probabilistic-inference,
+      title={Planning With Geometry: Designing Algorithms Through Probabilistic Inference},
+      author={Amirabbas Asadi},
+      year={2026},
+      publisher={alphaXiv},
+      url={https://www.alphaxiv.org/abs/2611.planning-geometry-probabilistic-inference},
+}</pre>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Potential U_lambda(y1, y2), Gradient, and Hessian (Example 3.2, K = 2)
+    // =========================================================================
+    const params = {
+      beta: 0.42,
+      kappa: 0.10,
+      sigma: 1.0,
+      lambda: 4.0,
+      T: 0.65,
+      eta: 0.55
+    };
+
+    function potential(y1, y2) {
+      const { beta, kappa, sigma, lambda } = params;
+      const s2 = sigma * sigma;
+      const quad = 0.5 * beta * (y1 * y1 + y2 * y2);
+      const smooth = 0.5 * kappa * (y1 * y1 + (y2 - y1) * (y2 - y1) + y2 * y2);
+      const obs = lambda * (Math.exp(-(y1 * y1) / (2 * s2)) + Math.exp(-(y2 * y2) / (2 * s2)));
+      return quad + smooth + obs;
+    }
+
+    function gradPotential(y1, y2) {
+      const { beta, kappa, sigma, lambda } = params;
+      const s2 = sigma * sigma;
+      const g1 = (beta + 2 * kappa) * y1 - kappa * y2 - (lambda / s2) * y1 * Math.exp(-(y1 * y1) / (2 * s2));
+      const g2 = (beta + 2 * kappa) * y2 - kappa * y1 - (lambda / s2) * y2 * Math.exp(-(y2 * y2) / (2 * s2));
+      return [g1, g2];
+    }
+
+    function hessPotential(y1, y2) {
+      const { beta, kappa, sigma, lambda } = params;
+      const s2 = sigma * sigma;
+      const e1 = Math.exp(-(y1 * y1) / (2 * s2));
+      const e2 = Math.exp(-(y2 * y2) / (2 * s2));
+      const h11 = (beta + 2 * kappa) - (lambda / s2) * (1 - (y1 * y1) / s2) * e1;
+      const h22 = (beta + 2 * kappa) - (lambda / s2) * (1 - (y2 * y2) / s2) * e2;
+      const h12 = -kappa;
+      return [h11, h12, h22];
+    }
+
+    function randn() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    // =========================================================================
+    // 2. Geometry Samplers & Bures-Wasserstein Gaussian VI
+    // =========================================================================
+    const GEOS = {
+      w2:  { name: '2-Wasserstein', color: '#462d8c', active: true,  particles: [] },
+      pw2: { name: 'Preconditioned 2-Wasserstein', color: '#0f766e', active: false, particles: [] },
+      fr:  { name: 'Fisher–Rao', color: '#b45309', active: false, particles: [] },
+      wfr: { name: 'Wasserstein–Fisher–Rao', color: '#9d174d', active: false, particles: [] },
+      bw:  { name: 'Bures–Wasserstein (Gaussian VI)', color: '#1d4ed8', active: false, particles: [] }
+    };
+
+    // Bures-Wasserstein Gaussian state: N(mu, Sigma)
+    const bwState = {
+      mu: [1.35, 1.55],
+      S11: 0.72,
+      S12: -0.22,
+      S22: 0.48
+    };
+
+    function resetBW() {
+      bwState.mu = [1.35, 1.55];
+      bwState.S11 = 0.72;
+      bwState.S12 = -0.22;
+      bwState.S22 = 0.48;
+    }
+
+    const N_PARTICLES = 24;
+
+    function initParticlesForGeo(key) {
+      if (key === 'bw') {
+        resetBW();
+        return;
+      }
+      const list = [];
+      for (let i = 0; i < N_PARTICLES; i++) {
+        let y1, y2;
+        if (key === 'fr') {
+          const r = i / N_PARTICLES;
+          if (r < 0.50) {
+            y1 = 1.8 + randn() * 0.7; y2 = 1.8 + randn() * 0.7;
+          } else if (r < 0.67) {
+            y1 = 1.7 + randn() * 0.7; y2 = -1.7 + randn() * 0.7;
+          } else if (r < 0.84) {
+            y1 = -1.7 + randn() * 0.7; y2 = 1.7 + randn() * 0.7;
+          } else {
+            y1 = -1.8 + randn() * 0.7; y2 = -1.8 + randn() * 0.7;
+          }
+        } else if (key === 'wfr') {
+          if (i < N_PARTICLES - 6) {
+            y1 = 1.85 + randn() * 0.65; y2 = 1.85 + randn() * 0.65;
+          } else {
+            const signs = [[1, -1], [-1, 1], [-1, -1]][i % 3];
+            y1 = signs[0] * (1.7 + randn() * 0.5);
+            y2 = signs[1] * (1.7 + randn() * 0.5);
+          }
+        } else {
+          y1 = 1.9 + randn() * 0.55;
+          y2 = 1.9 + randn() * 0.55;
+        }
+        y1 = Math.max(-3.6, Math.min(3.6, y1));
+        y2 = Math.max(-3.6, Math.min(3.6, y2));
+        list.push({
+          y1, y2,
+          w: 1 / N_PARTICLES,
+          trail: [{ y1, y2 }]
+        });
+      }
+      GEOS[key].particles = list;
+    }
+
+    function resetAll() {
+      Object.keys(GEOS).forEach(initParticlesForGeo);
+    }
+    resetAll();
+
+    // 9-point Gauss-Hermite cubature for E_q[∇U] and E_q[∇²U]
+    const GH_NODES = [-Math.sqrt(3), 0, Math.sqrt(3)];
+    const GH_WEIGHTS = [1 / 6, 4 / 6, 1 / 6];
+
+    function stepBuresWasserstein(dt) {
+      const T = params.T;
+      const { mu, S11, S12, S22 } = bwState;
+      // Cholesky of Sigma
+      const L11 = Math.sqrt(Math.max(1e-4, S11));
+      const L21 = S12 / L11;
+      const L22 = Math.sqrt(Math.max(1e-4, S22 - L21 * L21));
+
+      let eg1 = 0, eg2 = 0;
+      let eh11 = 0, eh12 = 0, eh22 = 0;
+
+      for (let a = 0; a < 3; a++) {
+        for (let b = 0; b < 3; b++) {
+          const w = GH_WEIGHTS[a] * GH_WEIGHTS[b];
+          const z1 = GH_NODES[a], z2 = GH_NODES[b];
+          const y1 = mu[0] + L11 * z1;
+          const y2 = mu[1] + L21 * z1 + L22 * z2;
+          const [g1, g2] = gradPotential(y1, y2);
+          const [h11, h12, h22] = hessPotential(y1, y2);
+          eg1 += w * g1;
+          eg2 += w * g2;
+          eh11 += w * h11;
+          eh12 += w * h12;
+          eh22 += w * h22;
+        }
+      }
+
+      // Bures-Wasserstein gradient flow:
+      // d(mu)/dt = -E[∇U]
+      // d(Sigma)/dt = -(E[∇²U] Sigma + Sigma E[∇²U]) + 2 T I
+      const step = dt * 0.75;
+      bwState.mu[0] = Math.max(-3.2, Math.min(3.2, mu[0] - eg1 * step));
+      bwState.mu[1] = Math.max(-3.2, Math.min(3.2, mu[1] - eg2 * step));
+
+      // H * S + S * H
+      const HS11 = eh11 * S11 + eh12 * S12;
+      const HS12 = eh11 * S12 + eh12 * S22;
+      const HS21 = eh12 * S11 + eh22 * S12;
+      const HS22 = eh12 * S12 + eh22 * S22;
+
+      let nS11 = S11 + (-2 * HS11 + 2 * T) * step;
+      let nS12 = S12 + (-(HS12 + HS21)) * step;
+      let nS22 = S22 + (-2 * HS22 + 2 * T) * step;
+
+      // Project onto SPD with bounded eigenvalues for numerical stability
+      const tr = nS11 + nS22;
+      const diff = nS11 - nS22;
+      const disc = Math.sqrt(diff * diff + 4 * nS12 * nS12);
+      let l1 = Math.max(0.08, Math.min(2.2, 0.5 * (tr + disc)));
+      let l2 = Math.max(0.08, Math.min(2.2, 0.5 * (tr - disc)));
+      if (disc > 1e-8) {
+        const theta = 0.5 * Math.atan2(2 * nS12, diff);
+        const c = Math.cos(theta), s = Math.sin(theta);
+        bwState.S11 = l1 * c * c + l2 * s * s;
+        bwState.S22 = l1 * s * s + l2 * c * c;
+        bwState.S12 = (l1 - l2) * c * s;
+      } else {
+        bwState.S11 = l1;
+        bwState.S22 = l2;
+        bwState.S12 = 0;
+      }
+    }
+
+    function stepSimulation(dt) {
+      const T = params.T;
+
+      if (GEOS.w2.active) {
+        const s = Math.sqrt(2 * T * dt);
+        for (const p of GEOS.w2.particles) {
+          const [g1, g2] = gradPotential(p.y1, p.y2);
+          p.y1 = Math.max(-3.6, Math.min(3.6, p.y1 - g1 * dt + s * randn()));
+          p.y2 = Math.max(-3.6, Math.min(3.6, p.y2 - g2 * dt + s * randn()));
+          pushTrail(p);
+        }
+      }
+
+      if (GEOS.pw2.active) {
+        const m11 = 2.6, m12 = 0.85, m22 = 2.6;
+        const L11 = Math.sqrt(m11);
+        const L21 = m12 / L11;
+        const L22 = Math.sqrt(m22 - L21 * L21);
+        const s = Math.sqrt(2 * T * dt);
+        for (const p of GEOS.pw2.particles) {
+          const [g1, g2] = gradPotential(p.y1, p.y2);
+          const n1 = randn(), n2 = randn();
+          p.y1 = Math.max(-3.6, Math.min(3.6, p.y1 - (m11 * g1 + m12 * g2) * dt + s * (L11 * n1)));
+          p.y2 = Math.max(-3.6, Math.min(3.6, p.y2 - (m12 * g1 + m22 * g2) * dt + s * (L21 * n1 + L22 * n2)));
+          pushTrail(p);
+        }
+      }
+
+      if (GEOS.fr.active) {
+        stepFisherRaoWeights(GEOS.fr.particles, dt * 1.4);
+      }
+
+      if (GEOS.wfr.active) {
+        const s = Math.sqrt(2 * T * dt);
+        for (const p of GEOS.wfr.particles) {
+          const [g1, g2] = gradPotential(p.y1, p.y2);
+          p.y1 = Math.max(-3.6, Math.min(3.6, p.y1 - g1 * dt + s * randn()));
+          p.y2 = Math.max(-3.6, Math.min(3.6, p.y2 - g2 * dt + s * randn()));
+          pushTrail(p);
+        }
+        stepFisherRaoWeights(GEOS.wfr.particles, dt * params.eta);
+      }
+
+      if (GEOS.bw.active) {
+        stepBuresWasserstein(dt);
+      }
+    }
+
+    function stepFisherRaoWeights(particles, rate) {
+      const T = params.T;
+      const scores = particles.map(p => -potential(p.y1, p.y2) / T);
+      const maxS = Math.max(...scores);
+      let sumExp = 0;
+      const targetW = scores.map(s => {
+        const v = Math.exp(s - maxS);
+        sumExp += v;
+        return v;
+      });
+      for (let i = 0; i < particles.length; i++) {
+        const tw = targetW[i] / sumExp;
+        particles[i].w += (tw - particles[i].w) * Math.min(1, rate * 2.2);
+      }
+      let sumW = 0;
+      for (const p of particles) sumW += p.w;
+      for (const p of particles) p.w /= (sumW || 1);
+    }
+
+    function pushTrail(p) {
+      p.trail.push({ y1: p.y1, y2: p.y2 });
+      if (p.trail.length > 26) p.trail.shift();
+    }
+
+    // =========================================================================
+    // 3. Density Heatmap Cache (Inferno colormap for pi_lambda(y) ∝ exp(-U/T))
+    // =========================================================================
+    const HEAT_N = 32;
+    const RANGE = 3.4;
+    let heatCache = null;
+    let heatDirty = true;
+
+    // Inferno-like colormap stops: black -> deep violet -> magenta -> orange -> bright yellow
+    const INFERNO = [
+      [0.00, [10, 7, 22]],
+      [0.22, [66, 10, 104]],
+      [0.48, [147, 38, 103]],
+      [0.72, [221, 81, 58]],
+      [0.88, [251, 164, 10]],
+      [1.00, [252, 255, 164]]
+    ];
+
+    function infernoColor(t) {
+      const v = Math.max(0, Math.min(1, t));
+      for (let i = 0; i < INFERNO.length - 1; i++) {
+        const [t0, c0] = INFERNO[i];
+        const [t1, c1] = INFERNO[i + 1];
+        if (v >= t0 && v <= t1) {
+          const f = (v - t0) / (t1 - t0);
+          const r = Math.round(c0[0] + f * (c1[0] - c0[0]));
+          const g = Math.round(c0[1] + f * (c1[1] - c0[1]));
+          const b = Math.round(c0[2] + f * (c1[2] - c0[2]));
+          return `rgb(${r},${g},${b})`;
+        }
+      }
+      return 'rgb(252,255,164)';
+    }
+
+    function rebuildHeatCache() {
+      const T = params.T;
+      const vals = [];
+      let minU = Infinity;
+      for (let i = 0; i < HEAT_N; i++) {
+        const row = [];
+        const y1 = -RANGE + (2 * RANGE * (i + 0.5)) / HEAT_N;
+        for (let j = 0; j < HEAT_N; j++) {
+          const y2 = -RANGE + (2 * RANGE * (j + 0.5)) / HEAT_N;
+          const u = potential(y1, y2);
+          if (u < minU) minU = u;
+          row.push(u);
+        }
+        vals.push(row);
+      }
+      heatCache = [];
+      for (let i = 0; i < HEAT_N; i++) {
+        const row = [];
+        for (let j = 0; j < HEAT_N; j++) {
+          // Normalized Gibbs density in [0, 1]
+          const dens = Math.exp(-(vals[i][j] - minU) / T);
+          // Slight gamma lift so low-density regions remain legible
+          row.push(infernoColor(Math.pow(dens, 0.72)));
+        }
+        heatCache.push(row);
+      }
+      heatDirty = false;
+    }
+
+    // =========================================================================
+    // 4. 3D Wireframe + Base Density Heatmap + Gaussian VI Wireframe
+    // =========================================================================
+    const canvas3d = document.getElementById('canvas3d');
+    const ctx3d = canvas3d.getContext('2d');
+
+    let camYaw = -0.68;
+    let camPitch = 0.54;
+    let isDragging = false;
+    let lastX = 0, lastY = 0;
+
+    canvas3d.addEventListener('pointerdown', e => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas3d.setPointerCapture(e.pointerId);
+    });
+    canvas3d.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      camYaw += (e.clientX - lastX) * 0.007;
+      camPitch = Math.max(0.20, Math.min(1.25, camPitch + (e.clientY - lastY) * 0.006));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas3d.addEventListener('pointerup', () => { isDragging = false; });
+    canvas3d.addEventListener('pointercancel', () => { isDragging = false; });
+
+    function project3D(x, y, z, w, h) {
+      const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
+      const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+
+      const x1 = x * cy - y * sy;
+      const y1 = x * sy + y * cy;
+      const z1 = z;
+
+      const y2 = y1 * cp - z1 * sp;
+      const z2 = y1 * sp + z1 * cp;
+
+      const fov = 9.5;
+      const scale = Math.min(w, h) * 0.132 * (fov / (fov + y2 * 0.35 + 4.0));
+      return {
+        sx: w * 0.50 + x1 * scale,
+        sy: h * 0.54 - z2 * scale,
+        depth: y2
+      };
+    }
+
+    function draw3D() {
+      if (heatDirty) rebuildHeatCache();
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas3d.getBoundingClientRect();
+      if (canvas3d.width !== Math.round(rect.width * dpr) || canvas3d.height !== Math.round(rect.height * dpr)) {
+        canvas3d.width = Math.round(rect.width * dpr);
+        canvas3d.height = Math.round(rect.height * dpr);
+      }
+      const w = rect.width, h = rect.height;
+      ctx3d.save();
+      ctx3d.scale(dpr, dpr);
+      ctx3d.clearRect(0, 0, w, h);
+
+      const zBase = -2.35;      // Base plane for density heatmap
+      const zWireOffset = -0.85; // Elevated wireframe potential above heatmap
+      const zScale = 0.36;
+
+      // 1) Draw Base Density Heatmap on z = zBase
+      const hPts = [];
+      for (let i = 0; i <= HEAT_N; i++) {
+        const row = [];
+        const y1 = -RANGE + (2 * RANGE * i) / HEAT_N;
+        for (let j = 0; j <= HEAT_N; j++) {
+          const y2 = -RANGE + (2 * RANGE * j) / HEAT_N;
+          row.push(project3D(y1, y2, zBase, w, h));
+        }
+        hPts.push(row);
+      }
+
+      ctx3d.lineJoin = 'round';
+      ctx3d.lineWidth = 1.05;
+      for (let i = 0; i < HEAT_N; i++) {
+        for (let j = 0; j < HEAT_N; j++) {
+          const p00 = hPts[i][j];
+          const p10 = hPts[i + 1][j];
+          const p11 = hPts[i + 1][j + 1];
+          const p01 = hPts[i][j + 1];
+          const col = heatCache[i][j];
+          ctx3d.beginPath();
+          ctx3d.moveTo(p00.sx, p00.sy);
+          ctx3d.lineTo(p10.sx, p10.sy);
+          ctx3d.lineTo(p11.sx, p11.sy);
+          ctx3d.lineTo(p01.sx, p01.sy);
+          ctx3d.closePath();
+          ctx3d.fillStyle = col;
+          ctx3d.fill();
+          ctx3d.strokeStyle = col;
+          ctx3d.stroke();
+        }
+      }
+
+      // 2) Draw projected particle trails on the base heatmap plane (like image-(4).webp)
+      for (const [key, geo] of Object.entries(GEOS)) {
+        if (!geo.active || key === 'fr' || key === 'bw') continue;
+        for (const p of geo.particles) {
+          if (p.trail.length < 2) continue;
+          ctx3d.beginPath();
+          for (let k = 0; k < p.trail.length; k++) {
+            const tp = p.trail[k];
+            const tproj = project3D(tp.y1, tp.y2, zBase + 0.02, w, h);
+            if (k === 0) ctx3d.moveTo(tproj.sx, tproj.sy);
+            else ctx3d.lineTo(tproj.sx, tproj.sy);
+          }
+          ctx3d.strokeStyle = hexToRgba(geo.color, 0.55);
+          ctx3d.lineWidth = 1.15;
+          ctx3d.stroke();
+        }
+      }
+
+      // 3) If Bures-Wasserstein is active, draw 1σ & 2σ covariance ellipses on the base heatmap
+      if (GEOS.bw.active) {
+        const { mu, S11, S12, S22 } = bwState;
+        const L11 = Math.sqrt(Math.max(1e-4, S11));
+        const L21 = S12 / L11;
+        const L22 = Math.sqrt(Math.max(1e-4, S22 - L21 * L21));
+        for (const [rad, dash, alpha] of [[2.0, [5, 4], 0.75], [1.0, [], 0.95]]) {
+          ctx3d.beginPath();
+          ctx3d.setLineDash(dash);
+          for (let k = 0; k <= 40; k++) {
+            const a = (2 * Math.PI * k) / 40;
+            const c = Math.cos(a) * rad, s = Math.sin(a) * rad;
+            const y1 = mu[0] + L11 * c;
+            const y2 = mu[1] + L21 * c + L22 * s;
+            const pt = project3D(y1, y2, zBase + 0.03, w, h);
+            if (k === 0) ctx3d.moveTo(pt.sx, pt.sy);
+            else ctx3d.lineTo(pt.sx, pt.sy);
+          }
+          ctx3d.strokeStyle = `rgba(96, 165, 250, ${alpha})`;
+          ctx3d.lineWidth = rad === 1.0 ? 2.0 : 1.3;
+          ctx3d.stroke();
+        }
+        ctx3d.setLineDash([]);
+      }
+
+      // Axis labels on base plane
+      ctx3d.font = '600 13px "Inter", sans-serif';
+      ctx3d.fillStyle = '#1a1628';
+      const lblY1 = project3D(RANGE + 0.45, 0, zBase, w, h);
+      const lblY2 = project3D(0, RANGE + 0.45, zBase, w, h);
+      ctx3d.fillText('y₁', lblY1.sx - 6, lblY1.sy + 4);
+      ctx3d.fillText('y₂', lblY2.sx - 6, lblY2.sy + 4);
+
+      // 4) Draw Main 3D Potential Wireframe floating above the heatmap
+      const N = 26;
+      const grid = [];
+      for (let i = 0; i <= N; i++) {
+        const row = [];
+        const y1 = -RANGE + (2 * RANGE * i) / N;
+        for (let j = 0; j <= N; j++) {
+          const y2 = -RANGE + (2 * RANGE * j) / N;
+          const u = Math.min(7.5, potential(y1, y2));
+          const p = project3D(y1, y2, u * zScale + zWireOffset, w, h);
+          row.push(p);
+        }
+        grid.push(row);
+      }
+
+      ctx3d.lineWidth = 0.8;
+      for (let i = 0; i <= N; i++) {
+        ctx3d.beginPath();
+        for (let j = 0; j <= N; j++) {
+          const pt = grid[i][j];
+          if (j === 0) ctx3d.moveTo(pt.sx, pt.sy);
+          else ctx3d.lineTo(pt.sx, pt.sy);
+        }
+        ctx3d.strokeStyle = (i === N / 2) ? 'rgba(60, 45, 110, 0.38)' : 'rgba(60, 45, 110, 0.22)';
+        ctx3d.stroke();
+      }
+      for (let j = 0; j <= N; j++) {
+        ctx3d.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const pt = grid[i][j];
+          if (i === 0) ctx3d.moveTo(pt.sx, pt.sy);
+          else ctx3d.lineTo(pt.sx, pt.sy);
+        }
+        ctx3d.strokeStyle = (j === N / 2) ? 'rgba(60, 45, 110, 0.38)' : 'rgba(60, 45, 110, 0.22)';
+        ctx3d.stroke();
+      }
+
+      // 5) Bures-Wasserstein Gaussian Quadratic Wireframe placed on the main wireframe
+      if (GEOS.bw.active) {
+        const { mu, S11, S12, S22 } = bwState;
+        const det = Math.max(1e-5, S11 * S22 - S12 * S12);
+        const inv11 = S22 / det, inv12 = -S12 / det, inv22 = S11 / det;
+        const L11 = Math.sqrt(Math.max(1e-4, S11));
+        const L21 = S12 / L11;
+        const L22 = Math.sqrt(Math.max(1e-4, S22 - L21 * L21));
+        const uMu = Math.min(7.5, potential(mu[0], mu[1]));
+
+        const GN = 12;
+        const maxR = 2.0;
+        const gGrid = [];
+        for (let i = 0; i <= GN; i++) {
+          const row = [];
+          const u1 = -maxR + (2 * maxR * i) / GN;
+          for (let j = 0; j <= GN; j++) {
+            const u2 = -maxR + (2 * maxR * j) / GN;
+            const y1 = mu[0] + L11 * u1;
+            const y2 = mu[1] + L21 * u1 + L22 * u2;
+            const dx = y1 - mu[0], dy = y2 - mu[1];
+            const quad = 0.5 * params.T * (inv11 * dx * dx + 2 * inv12 * dx * dy + inv22 * dy * dy);
+            const zVal = Math.min(7.8, uMu + quad);
+            row.push({
+              proj: project3D(y1, y2, zVal * zScale + zWireOffset + 0.05, w, h),
+              r2: u1 * u1 + u2 * u2
+            });
+          }
+          gGrid.push(row);
+        }
+
+        ctx3d.strokeStyle = 'rgba(29, 78, 216, 0.62)';
+        ctx3d.lineWidth = 1.15;
+        for (let i = 0; i <= GN; i++) {
+          ctx3d.beginPath();
+          let started = false;
+          for (let j = 0; j <= GN; j++) {
+            const cell = gGrid[i][j];
+            if (cell.r2 <= maxR * maxR + 0.25) {
+              if (!started) { ctx3d.moveTo(cell.proj.sx, cell.proj.sy); started = true; }
+              else ctx3d.lineTo(cell.proj.sx, cell.proj.sy);
+            } else {
+              started = false;
+            }
+          }
+          ctx3d.stroke();
+        }
+        for (let j = 0; j <= GN; j++) {
+          ctx3d.beginPath();
+          let started = false;
+          for (let i = 0; i <= GN; i++) {
+            const cell = gGrid[i][j];
+            if (cell.r2 <= maxR * maxR + 0.25) {
+              if (!started) { ctx3d.moveTo(cell.proj.sx, cell.proj.sy); started = true; }
+              else ctx3d.lineTo(cell.proj.sx, cell.proj.sy);
+            } else {
+              started = false;
+            }
+          }
+          ctx3d.stroke();
+        }
+
+        // Mean marker μ on the wireframe
+        const muProj = project3D(mu[0], mu[1], uMu * zScale + zWireOffset + 0.09, w, h);
+        ctx3d.beginPath();
+        ctx3d.arc(muProj.sx, muProj.sy, 5.5, 0, Math.PI * 2);
+        ctx3d.fillStyle = '#1d4ed8';
+        ctx3d.fill();
+        ctx3d.lineWidth = 1.8;
+        ctx3d.strokeStyle = '#ffffff';
+        ctx3d.stroke();
+      }
+
+      // 6) Draw Particles on the 3D wireframe surface (depth sorted)
+      const drawList = [];
+      for (const [key, geo] of Object.entries(GEOS)) {
+        if (!geo.active || key === 'bw') continue;
+        for (const p of geo.particles) {
+          const u = Math.min(7.5, potential(p.y1, p.y2));
+          const proj = project3D(p.y1, p.y2, u * zScale + zWireOffset + 0.06, w, h);
+          drawList.push({ key, geo, p, proj });
+        }
+      }
+      drawList.sort((a, b) => b.proj.depth - a.proj.depth);
+
+      for (const { key, geo, p, proj } of drawList) {
+        const weightFactor = (key === 'fr' || key === 'wfr') ? Math.sqrt(p.w * N_PARTICLES) : 1.0;
+        const r = Math.max(2.3, Math.min(9.5, 4.2 * weightFactor));
+        ctx3d.beginPath();
+        ctx3d.arc(proj.sx, proj.sy, r, 0, Math.PI * 2);
+        ctx3d.fillStyle = hexToRgba(geo.color, 0.92);
+        ctx3d.fill();
+        ctx3d.lineWidth = 1.3;
+        ctx3d.strokeStyle = '#ffffff';
+        ctx3d.stroke();
+      }
+
+      ctx3d.restore();
+    }
+
+    // =========================================================================
+    // 5. Schematic Illustration of Plans
+    // =========================================================================
+    const canvasPlan = document.getElementById('canvasPlan');
+    const ctxP = canvasPlan.getContext('2d');
+
+    function drawPlanSchematic() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvasPlan.getBoundingClientRect();
+      if (canvasPlan.width !== Math.round(rect.width * dpr) || canvasPlan.height !== Math.round(rect.height * dpr)) {
+        canvasPlan.width = Math.round(rect.width * dpr);
+        canvasPlan.height = Math.round(rect.height * dpr);
+      }
+      const w = rect.width, h = rect.height;
+      ctxP.save();
+      ctxP.scale(dpr, dpr);
+      ctxP.clearRect(0, 0, w, h);
+
+      const padL = 44, padR = 44;
+      const x0 = padL;
+      const xL = w - padR;
+      const x1 = x0 + (xL - x0) / 3;
+      const x2 = x0 + (2 * (xL - x0)) / 3;
+      const midY = h * 0.56;
+      const yScale = h * 0.115;
+
+      // Dashed axes
+      ctxP.strokeStyle = '#9ca3af';
+      ctxP.lineWidth = 1.1;
+      ctxP.setLineDash([4, 4]);
+      ctxP.beginPath();
+      ctxP.moveTo(x0 - 12, midY);
+      ctxP.lineTo(xL + 16, midY);
+      ctxP.stroke();
+      ctxP.beginPath();
+      ctxP.moveTo(x0, midY + h * 0.30);
+      ctxP.lineTo(x0, midY - h * 0.31);
+      ctxP.stroke();
+      ctxP.setLineDash([]);
+
+      // Arrowheads
+      ctxP.beginPath();
+      ctxP.moveTo(xL + 11, midY - 4); ctxP.lineTo(xL + 16, midY); ctxP.lineTo(xL + 11, midY + 4);
+      ctxP.moveTo(x0 - 4, midY - h * 0.31 + 5); ctxP.lineTo(x0, midY - h * 0.31); ctxP.lineTo(x0 + 4, midY - h * 0.31 + 5);
+      ctxP.stroke();
+
+      const dx = (x1 - x0) * 0.45;
+      function strokePlan(y1, y2, color, lw) {
+        const py1 = midY - y1 * yScale;
+        const py2 = midY - y2 * yScale;
+        ctxP.beginPath();
+        ctxP.moveTo(x0, midY);
+        ctxP.bezierCurveTo(x0 + dx, midY, x1 - dx, py1, x1, py1);
+        ctxP.bezierCurveTo(x1 + dx, py1, x2 - dx, py2, x2, py2);
+        ctxP.bezierCurveTo(x2 + dx, py2, xL - dx, midY, xL, midY);
+        ctxP.strokeStyle = color;
+        ctxP.lineWidth = lw;
+        ctxP.stroke();
+      }
+
+      // Draw particle trajectories
+      for (const [key, geo] of Object.entries(GEOS)) {
+        if (!geo.active || key === 'bw') continue;
+        for (const p of geo.particles) {
+          const wRatio = (key === 'fr' || key === 'wfr') ? (p.w * N_PARTICLES) : 1.0;
+          const alpha = Math.max(0.06, Math.min(0.62, 0.24 * wRatio));
+          const lw = Math.max(0.7, Math.min(2.8, 1.3 * Math.sqrt(wRatio)));
+          strokePlan(p.y1, p.y2, hexToRgba(geo.color, alpha), lw);
+        }
+      }
+
+      // Draw Bures-Wasserstein Gaussian VI mean plan + ±1σ envelope
+      if (GEOS.bw.active) {
+        const { mu, S11, S12, S22 } = bwState;
+        const s1 = Math.sqrt(S11), s2 = Math.sqrt(S22);
+        // Subtle ±1σ trajectories
+        strokePlan(mu[0] + s1, mu[1] + s2, 'rgba(29, 78, 216, 0.26)', 1.2);
+        strokePlan(mu[0] - s1, mu[1] - s2, 'rgba(29, 78, 216, 0.26)', 1.2);
+        strokePlan(mu[0] + s1, mu[1] - s2, 'rgba(29, 78, 216, 0.16)', 1.0);
+        strokePlan(mu[0] - s1, mu[1] + s2, 'rgba(29, 78, 216, 0.16)', 1.0);
+        // Bold mean trajectory
+        strokePlan(mu[0], mu[1], 'rgba(29, 78, 216, 0.92)', 2.6);
+      }
+
+      // Obstacles x1, x2
+      const obsR = Math.min(23, (xL - x0) * 0.085);
+      for (const [ox, label] of [[x1, 'x₁'], [x2, 'x₂']]) {
+        ctxP.beginPath();
+        ctxP.arc(ox, midY, obsR, 0, Math.PI * 2);
+        ctxP.fillStyle = '#ddd6f3';
+        ctxP.fill();
+        ctxP.lineWidth = 1.5;
+        ctxP.strokeStyle = '#3b2a6e';
+        ctxP.stroke();
+
+        ctxP.font = '500 13.5px "Inter", sans-serif';
+        ctxP.fillStyle = '#1a1628';
+        ctxP.textAlign = 'center';
+        ctxP.fillText(label, ox, midY + obsR + 16);
+      }
+
+      // Start (0,0) and Goal (L,0)
+      for (const [px, lbl, align] of [[x0, '(0, 0)', 'right'], [xL, '(L, 0)', 'left']]) {
+        ctxP.beginPath();
+        ctxP.arc(px, midY, 4.2, 0, Math.PI * 2);
+        ctxP.fillStyle = '#462d8c';
+        ctxP.fill();
+
+        ctxP.font = '500 12px "Inter", sans-serif';
+        ctxP.fillStyle = '#1a1628';
+        ctxP.textAlign = align;
+        ctxP.fillText(lbl, align === 'right' ? px - 6 : px + 6, midY + 19);
+      }
+
+      // Axis labels
+      ctxP.font = '600 13px "Inter", sans-serif';
+      ctxP.fillStyle = '#524c66';
+      ctxP.textAlign = 'center';
+      ctxP.fillText('y', x0, midY - h * 0.31 - 7);
+      ctxP.fillText('x', xL + 21, midY - 6);
+
+      ctxP.restore();
+    }
+
+    // =========================================================================
+    // 6. Well Occupancy Stats (including Gaussian VI quadrant mass)
+    // =========================================================================
+    function updateWellStats() {
+      const activeKeys = Object.keys(GEOS).filter(k => GEOS[k].active);
+      const labelEl = document.getElementById('active-geo-label');
+      if (activeKeys.length === 0) {
+        labelEl.textContent = 'None selected';
+        ['pp', 'pm', 'mp', 'mm'].forEach(id => {
+          document.getElementById('bar-' + id).style.width = '0%';
+          document.getElementById('pct-' + id).textContent = '0%';
+        });
+        return;
+      }
+
+      const primaryKey = activeKeys[0];
+      labelEl.textContent = activeKeys.length === 1 ? GEOS[primaryKey].name : `${activeKeys.length} geometries (avg)`;
+      const barColor = activeKeys.length === 1 ? GEOS[primaryKey].color : '#462d8c';
+
+      let pp = 0, pm = 0, mp = 0, mm = 0, total = 0;
+      for (const k of activeKeys) {
+        if (k === 'bw') {
+          // Estimate quadrant probabilities of N(mu, Sigma) on a small 9x9 grid
+          const { mu, S11, S12, S22 } = bwState;
+          const L11 = Math.sqrt(Math.max(1e-4, S11));
+          const L21 = S12 / L11;
+          const L22 = Math.sqrt(Math.max(1e-4, S22 - L21 * L21));
+          let bpp = 0, bpm = 0, bmp = 0, bmm = 0, btot = 0;
+          for (let a = -3; a <= 3; a++) {
+            const z1 = a * 0.65;
+            const w1 = Math.exp(-0.5 * z1 * z1);
+            for (let b = -3; b <= 3; b++) {
+              const z2 = b * 0.65;
+              const w = w1 * Math.exp(-0.5 * z2 * z2);
+              const y1 = mu[0] + L11 * z1;
+              const y2 = mu[1] + L21 * z1 + L22 * z2;
+              if (y1 >= 0 && y2 >= 0) bpp += w;
+              else if (y1 >= 0 && y2 < 0) bpm += w;
+              else if (y1 < 0 && y2 >= 0) bmp += w;
+              else bmm += w;
+              btot += w;
+            }
+          }
+          pp += bpp / btot; pm += bpm / btot; mp += bmp / btot; mm += bmm / btot;
+          total += 1;
+        } else {
+          for (const p of GEOS[k].particles) {
+            const w = p.w;
+            if (p.y1 >= 0 && p.y2 >= 0) pp += w;
+            else if (p.y1 >= 0 && p.y2 < 0) pm += w;
+            else if (p.y1 < 0 && p.y2 >= 0) mp += w;
+            else mm += w;
+            total += w;
+          }
+        }
+      }
+
+      const vals = { pp: pp / total, pm: pm / total, mp: mp / total, mm: mm / total };
+      for (const [id, v] of Object.entries(vals)) {
+        const pct = Math.round(v * 100);
+        const bar = document.getElementById('bar-' + id);
+        bar.style.width = pct + '%';
+        bar.style.background = barColor;
+        document.getElementById('pct-' + id).textContent = pct + '%';
+      }
+    }
+
+    function hexToRgba(hex, alpha) {
+      const n = parseInt(hex.slice(1), 16);
+      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    // =========================================================================
+    // 7. UI Wiring, BibTeX Copy & Animation Loop
+    // =========================================================================
+    const geoCards = document.querySelectorAll('.geo-card');
+    geoCards.forEach(card => {
+      const key = card.dataset.geo;
+      const rad = card.querySelector('input[type="radio"]');
+      rad.addEventListener('change', () => {
+        if (!rad.checked) return;
+        for (const k of Object.keys(GEOS)) {
+          GEOS[k].active = (k === key);
+        }
+        geoCards.forEach(c => {
+          c.classList.toggle('active', c.dataset.geo === key);
+        });
+        initParticlesForGeo(key);
+        updateWellStats();
+      });
+    });
+
+    let running = true;
+    const btnToggle = document.getElementById('btn-toggle');
+    btnToggle.addEventListener('click', () => {
+      running = !running;
+      btnToggle.textContent = running ? 'Pause' : 'Resume';
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      resetAll();
+    });
+
+    const sliderT = document.getElementById('slider-T');
+    const valT = document.getElementById('val-T');
+    sliderT.addEventListener('input', () => {
+      params.T = parseFloat(sliderT.value);
+      valT.textContent = params.T.toFixed(2);
+      heatDirty = true;
+    });
+
+    const sliderLam = document.getElementById('slider-lam');
+    const valLam = document.getElementById('val-lam');
+    sliderLam.addEventListener('input', () => {
+      params.lambda = parseFloat(sliderLam.value);
+      valLam.textContent = params.lambda.toFixed(1);
+      heatDirty = true;
+    });
+
+    const btnCopyBib = document.getElementById('btn-copy-bib');
+    btnCopyBib.addEventListener('click', async () => {
+      const text = document.getElementById('bibtex-code').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btnCopyBib.textContent = 'Copied!';
+        btnCopyBib.classList.add('copied');
+        setTimeout(() => {
+          btnCopyBib.textContent = 'Copy BibTeX';
+          btnCopyBib.classList.remove('copied');
+        }, 1800);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById('bibtex-code'));
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    });
+
+    let frameCount = 0;
+    function loop() {
+      if (running) {
+        stepSimulation(0.022);
+      }
+      draw3D();
+      drawPlanSchematic();
+      if (frameCount % 6 === 0) updateWellStats();
+      frameCount++;
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
