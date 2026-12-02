@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Planning With Geometry: Designing Algorithms Through Probabilistic Inference</title>
+  <title>Planning with Geometry: Designing Algorithms Through Probabilistic Inference</title>
 
-  <!-- Academic Fonts (upright only — KaTeX handles math typography) -->
+  <!-- Clean Modern Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <!-- KaTeX for publication-grade math -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
@@ -16,515 +16,439 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
     onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false });"></script>
 
-  <!-- Font Awesome 6 for academic metadata icons -->
+  <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f8f7fb;
-      --surface-hover: #f1eef8;
-      --border: #e3dfee;
-      --border-strong: #c6bedd;
-      --ink: #1a1628;
-      --ink-muted: #524c66;
-      --ink-light: #7c7592;
-      --purple: #462d8c;
-      --purple-soft: rgba(70, 45, 140, 0.10);
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-hover: #cbd5e1;
 
-      /* Geometry accent palette */
-      --c-w2: #462d8c;        /* 2-Wasserstein: paper indigo */
-      --c-pw2: #0f766e;       /* Preconditioned 2-Wasserstein: deep teal */
-      --c-fr: #b45309;        /* Fisher-Rao: warm amber-ochre */
-      --c-wfr: #9d174d;       /* Wasserstein-Fisher-Rao: muted crimson */
-      --c-bw: #1d4ed8;        /* Bures-Wasserstein (Gaussian VI): cobalt blue */
-      --c-stein: #15803d;     /* Stein (SVGD): forest green */
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+
+      /* Primary teal accent */
+      --accent: #389898;
+      --accent-hover: #2c7a7b;
+      --accent-soft: #e6f4f4;
+
+      /* Geometry palette */
+      --c-w2:    #4f46e5;
+      --c-pw2:   #0d9488;
+      --c-fr:    #d97706;
+      --c-wfr:   #be185d;
+      --c-bw:    #2563eb;
+      --c-stein: #16a34a;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.05);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
-      background: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
       color: var(--ink);
-      font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-      line-height: 1.58;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
-    .page {
-      max-width: 1260px;
+    /* =========================================================================
+       Top Navigation Bar
+       ========================================================================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 32px 28px 64px;
-    }
-
-    /* =====================================================================
-       Paper Title & Author Header Section (Academic)
-       ===================================================================== */
-    .paper-hero {
-      border-bottom: 1.5px solid var(--ink);
-      padding-bottom: 22px;
-      margin-bottom: 28px;
-    }
-
-    .paper-kicker {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--purple);
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    h1.paper-title {
-      font-size: 31px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      color: var(--ink);
-      line-height: 1.22;
-      max-width: 920px;
-    }
-
-    .paper-author-row {
-      margin-top: 14px;
+      padding: 0 24px;
+      height: 60px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 10px 22px;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 13.5px;
-      color: var(--ink-muted);
+      justify-content: space-between;
+      gap: 24px;
     }
 
-    .author-name {
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-brand {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 17px;
-      font-weight: 600;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.98rem;
       color: var(--ink);
-    }
-
-    .author-name i {
-      font-size: 13.5px;
-      color: var(--purple);
-    }
-
-    .meta-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--purple);
       text-decoration: none;
-      border-bottom: 1px solid rgba(70, 45, 140, 0.28);
-      transition: border-color 0.15s ease, color 0.15s ease;
+      letter-spacing: -0.02em;
     }
 
-    .meta-link i {
-      font-size: 12.5px;
-      opacity: 0.85;
-    }
-
-    .meta-link:hover {
-      color: #2f1c66;
-      border-bottom-color: #2f1c66;
-    }
-
-    .draft-btn {
+    .julia-dots {
       display: inline-flex;
+      gap: 3px;
       align-items: center;
-      gap: 7px;
-      padding: 5px 12px;
-      background: var(--purple);
-      color: #ffffff;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 12.5px;
-      font-weight: 500;
-      border-radius: 5px;
-      text-decoration: none;
-      transition: background 0.15s ease;
     }
 
-    .draft-btn:hover {
-      background: #352070;
-    }
-
-    .draft-btn i {
-      font-size: 13px;
-    }
-
-    .paper-eq-bar {
-      margin-top: 16px;
-      padding: 10px 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 18px;
-      font-size: 14.5px;
-      color: var(--ink);
-      overflow-x: auto;
-    }
-
-    .paper-eq-label {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      white-space: nowrap;
-    }
-
-    /* =====================================================================
-       Main Interactive Block (Geometry Row Above Plot)
-       ===================================================================== */
-    .interactive-block {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    /* Geometry Selector Row */
-    .geo-selector-section {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .geo-intro {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 6px 16px;
-      padding: 0 2px;
-    }
-
-    .geo-intro-text {
-      font-family: 'Source Serif 4', Georgia, serif;
-      font-size: 15px;
-      color: var(--ink);
-    }
-
-    .geo-intro-text strong {
-      color: var(--purple);
-      font-weight: 600;
-    }
-
-    .geo-row {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-    }
-
-    @media (max-width: 1120px) {
-      .geo-row {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    @media (max-width: 720px) {
-      .geo-row {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 480px) {
-      .geo-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .section-label {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--ink-muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 2px 2px;
-    }
-
-    .geo-card {
-      position: relative;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 11px 12px;
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 7px;
-      cursor: pointer;
-      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
-      user-select: none;
-    }
-
-    .geo-card:hover {
-      background: var(--surface);
-      border-color: var(--border-strong);
-    }
-
-    .geo-card.active {
-      background: var(--surface);
-      border-color: var(--accent, var(--purple));
-      box-shadow: 0 2px 8px rgba(70, 45, 140, 0.08);
-    }
-
-    .geo-card input[type="radio"] {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .big-radio {
-      flex-shrink: 0;
-      width: 19px;
-      height: 19px;
+    .julia-dots span {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      border: 2px solid var(--border-strong);
-      background: #fff;
+      display: inline-block;
+    }
+
+    .nav-links {
       display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-icon-link {
+      color: var(--ink-muted);
+      font-size: 1.05rem;
+      text-decoration: none;
+      transition: color 0.15s ease;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-top: 2px;
-      transition: all 0.15s ease;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
     }
 
-    .big-radio::after {
-      content: "";
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--accent, var(--purple));
-      opacity: 0;
-      transform: scale(0.4);
-      transition: all 0.15s ease;
-    }
-
-    .geo-card.active .big-radio {
-      border-color: var(--accent, var(--purple));
-    }
-
-    .geo-card.active .big-radio::after {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .geo-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .geo-header {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .geo-name {
-      font-size: 14.5px;
-      font-weight: 600;
+    .nav-icon-link:hover {
       color: var(--ink);
-      line-height: 1.25;
+      background: var(--surface-subtle);
     }
 
-    .geo-rule {
-      font-size: 12.5px;
-      color: var(--accent, var(--purple));
-      white-space: nowrap;
+    /* =========================================================================
+       Intro Section (Hero + Animated Architecture Diagram)
+       ========================================================================= */
+    .intro-section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 52px 24px 64px;
     }
 
-    .geo-desc {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      line-height: 1.38;
-      margin-top: 5px;
+    .hero-header {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 38px;
     }
 
-    /* Controls toolbar (horizontal above plot) */
-    .controls-panel {
+    .hero-title {
+      font-size: clamp(2.25rem, 4.8vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+      font-weight: 400;
+      color: var(--ink-secondary);
+      margin-bottom: 22px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px 24px;
-      padding: 11px 16px;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.16s ease;
+      border: 1px solid transparent;
+    }
+
+    .pill-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(56, 152, 152, 0.25);
+    }
+
+    .pill-btn.primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn.secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .pill-btn.secondary:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-subtle);
+      transform: translateY(-1px);
+    }
+
+    .hero-author {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .hero-author a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .hero-author a:hover {
+      color: var(--accent-hover);
+    }
+
+    /* =========================================================================
+       Interactive Diagram Card
+       ========================================================================= */
+    .diagram-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      font-family: 'Inter', system-ui, sans-serif;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 0;
-    }
-
-    .controls-panel .slider-row {
-      flex: 1;
-      min-width: 190px;
-      margin-top: 0;
-    }
-
-    .btn {
-      flex: 1;
-      padding: 8px 10px;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 12.5px;
-      font-weight: 500;
-      border-radius: 5px;
-      border: 1px solid var(--border-strong);
-      background: #fff;
-      color: var(--ink);
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .btn:hover {
-      background: var(--surface-hover);
-      border-color: var(--purple);
-      color: var(--purple);
-    }
-
-    .btn.primary {
-      background: var(--purple);
-      border-color: var(--purple);
-      color: #fff;
-    }
-
-    .btn.primary:hover {
-      background: #352070;
-    }
-
-    .slider-row {
-      margin-top: 10px;
-    }
-
-    .slider-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-bottom: 4px;
-    }
-
-    .slider-head span.val {
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--ink);
-      font-weight: 500;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--purple);
-      cursor: pointer;
-    }
-
-    /* Right Column */
-    .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-width: 0;
-    }
-
-    .viz-frame {
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
       overflow: hidden;
     }
 
-    .viz-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 16px;
+    /* Geometry Selector Bar */
+    .geo-toolbar {
+      padding: 16px 20px;
       border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .viz-title {
-      font-size: 16.5px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .viz-hint {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 11.5px;
-      color: var(--ink-light);
-    }
-
-    .canvas-grid {
-      display: grid;
-      grid-template-columns: 1.28fr 0.92fr;
-      min-height: 460px;
-    }
-
-    @media (max-width: 780px) {
-      .canvas-grid {
-        grid-template-columns: 1fr;
-      }
-      .panel-3d {
-        border-right: none !important;
-        border-bottom: 1px solid var(--border);
-      }
-    }
-
-    .panel-3d {
-      position: relative;
-      border-right: 1px solid var(--border);
-      background: #ffffff;
-    }
-
-    .panel-plan {
-      position: relative;
-      background: #ffffff;
+      background: #fcfdff;
       display: flex;
       flex-direction: column;
+      gap: 12px;
     }
 
-    .panel-caption {
+    .geo-toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .geo-toolbar-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .geo-active-desc {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+    }
+
+    .geo-pills {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .geo-pill {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.12s;
+      user-select: none;
+    }
+
+    .geo-pill input {
       position: absolute;
-      top: 10px;
-      left: 14px;
+      opacity: 0;
       pointer-events: none;
-      z-index: 2;
     }
 
-    .panel-caption .cap-main {
-      font-size: 15px;
+    .geo-pill:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-subtle);
+    }
+
+    .geo-pill.active {
+      border-color: var(--geo-accent);
+      background: color-mix(in srgb, var(--geo-accent) 6%, #ffffff);
+      box-shadow: 0 0 0 1px var(--geo-accent);
+    }
+
+    .geo-pill-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .geo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--geo-accent);
+      flex-shrink: 0;
+    }
+
+    .geo-pill-name {
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .panel-caption .cap-sub {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 11px;
-      color: var(--ink-light);
+    .geo-pill-rule {
+      font-size: 0.74rem;
+      color: var(--geo-accent);
+      padding-left: 14px;
     }
 
-    canvas {
-      display: block;
+    /* =========================================================================
+       Two-Block Flow: [ Problem ]  --->  [ Probabilistic Inference ]
+       ========================================================================= */
+    .flow-stage {
+      padding: 22px 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1.28fr);
+      align-items: stretch;
+      gap: 0;
+      background: linear-gradient(180deg, #ffffff 0%, #fafbfd 100%);
+    }
+
+    .stage-block {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .block-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fcfdff;
+    }
+
+    .block-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .block-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .block-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .block-hint {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .block-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 295px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .block-canvas-wrap canvas {
       width: 100%;
       height: 100%;
+      display: block;
     }
 
     #canvas3d {
       cursor: grab;
-      height: 465px;
-      touch-action: none;
+      min-height: 360px;
     }
 
     #canvas3d:active {
@@ -532,410 +456,1022 @@
     }
 
     #canvasPlan {
-      height: 325px;
+      min-height: 255px;
     }
 
-    /* Well occupancy bar */
+    /* Route Class Mass Footer inside Problem Block */
     .well-stats {
+      padding: 10px 16px 13px;
       border-top: 1px solid var(--border);
-      padding: 10px 14px 12px;
-      background: var(--surface);
-      flex: 1;
+      background: #fafbfd;
     }
 
-    .well-stats-title {
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 10.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--ink-muted);
-      margin-bottom: 8px;
+    .well-stats-head {
       display: flex;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .well-bars {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 10px;
     }
 
     .well-item {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 6px 6px;
-      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
-    .well-sym {
-      font-size: 12.5px;
-      color: var(--purple);
-      letter-spacing: 1px;
-      line-height: 1.1;
+    .well-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
     }
 
     .well-bar-track {
-      height: 5px;
-      background: #eeeaf6;
-      border-radius: 3px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
       overflow: hidden;
-      margin: 5px 0 4px;
     }
 
     .well-bar-fill {
       height: 100%;
       width: 25%;
-      background: var(--purple);
-      border-radius: 3px;
-      transition: width 0.12s linear;
+      border-radius: 999px;
+      background: var(--c-w2);
+      transition: width 0.2s ease, background-color 0.2s ease;
     }
 
-    .well-pct {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      color: var(--ink-muted);
-    }
-
-    /* Figure caption */
-    .figure-caption {
-      font-size: 14.5px;
-      color: var(--ink-muted);
-      padding: 0 2px;
-      line-height: 1.6;
-    }
-
-    .figure-caption strong {
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    /* =====================================================================
-       Citation Section (End of Page)
-       ===================================================================== */
-    .citation-section {
-      margin-top: 44px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-    }
-
-    .citation-header {
+    /* Animated Connector between Problem -> Probabilistic Inference */
+    .flow-connector {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      margin-bottom: 10px;
-      gap: 12px;
-      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 4px;
+      user-select: none;
     }
 
-    .citation-title {
-      font-size: 19px;
+    .flow-connector-label {
+      font-size: 0.7rem;
       font-weight: 600;
+      color: var(--ink-muted);
+      text-align: center;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .flow-svg-h {
+      width: 74px;
+      height: 24px;
+      overflow: visible;
+    }
+
+    .flow-svg-v {
+      display: none;
+      width: 24px;
+      height: 44px;
+      overflow: visible;
+    }
+
+    .flow-dash {
+      stroke: var(--accent);
+      stroke-width: 2.2;
+      stroke-dasharray: 5 5;
+      stroke-linecap: round;
+      animation: flowMove 1.1s linear infinite;
+    }
+
+    @keyframes flowMove {
+      to {
+        stroke-dashoffset: -20;
+      }
+    }
+
+    /* =========================================================================
+       Bottom Simulation Controls Bar
+       ========================================================================= */
+    .controls-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: #fcfdff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ctrl-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--ink);
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-hover);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .ctrl-btn.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .ctrl-sliders {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 22px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 200px;
+    }
+
+    .slider-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .slider-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 110px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    }
+
+    /* =========================================================================
+       Responsive Adjustments
+       ========================================================================= */
+    @media (max-width: 1020px) {
+      .geo-pills {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .flow-stage {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .flow-connector {
+        flex-direction: row;
+        padding: 4px 0;
+      }
+      .flow-svg-h {
+        display: none;
+      }
+      .flow-svg-v {
+        display: block;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .geo-pills {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .intro-section {
+        padding: 36px 16px 48px;
+      }
+      .controls-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .ctrl-sliders {
+        justify-content: flex-start;
+      }
+    }
+
+    /* =========================================================================
+       Section 2: GeometricInference.jl Package Section
+       ========================================================================= */
+    .section-divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 0;
+    }
+
+    .package-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 72px 24px;
+    }
+
+    .section-container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .pkg-brand-header {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .pkg-logo-svg {
+      width: 112px;
+      height: auto;
+      flex-shrink: 0;
+    }
+
+    .pkg-brand-text h2 {
+      font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .pkg-brand-text p {
+      font-size: clamp(0.98rem, 1.5vw, 1.12rem);
+      color: var(--ink-secondary);
+      font-weight: 400;
+    }
+
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+      gap: 40px;
+      align-items: start;
+    }
+
+    .pkg-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .pkg-step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .pkg-step:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .pkg-step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .pkg-step-body h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+      margin-bottom: 5px;
+      line-height: 1.35;
+    }
+
+    .pkg-step-body p {
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      line-height: 1.58;
+    }
+
+    .pkg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Code Card */
+    .code-card {
+      background: #0f172a;
+      border-radius: var(--radius-lg);
+      border: 1px solid #1e293b;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+
+    .code-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: #1e293b;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .code-card-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .code-card-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .code-card-filename {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-left: 8px;
     }
 
     .copy-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.76rem;
       font-weight: 500;
-      color: var(--ink);
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 5px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .copy-btn:hover {
-      background: var(--surface-hover);
-      border-color: var(--purple);
-      color: var(--purple);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
     }
 
     .copy-btn.copied {
-      background: #ecfdf5;
-      border-color: #059669;
-      color: #047857;
+      border-color: #389898;
+      background: rgba(56, 152, 152, 0.22);
+      color: #99f6e4;
     }
 
-    .bibtex-block {
-      background: #f8f7fb;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px 16px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12.5px;
-      line-height: 1.6;
-      color: var(--ink);
+    .code-pre {
+      margin: 0;
+      padding: 20px 22px;
       overflow-x: auto;
-      white-space: pre;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.83rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+      tab-size: 4;
     }
 
-    /* =====================================================================
-       Mobile Adjustments
-       ===================================================================== */
-    @media (max-width: 600px) {
-      .page {
-        padding: 18px 14px 44px;
+    /* Syntax highlight tokens */
+    .tok-kw { color: #c084fc; }
+    .tok-mac { color: #38bdf8; }
+    .tok-fn { color: #60a5fa; }
+    .tok-type { color: #2dd4bf; }
+    .tok-num { color: #fbbf24; }
+    .tok-op { color: #f472b6; }
+    .tok-com { color: #64748b; font-style: italic; }
+
+    /* =========================================================================
+       Section 3: Citation Section & Footer
+       ========================================================================= */
+    .cite-section {
+      padding: 68px 24px 76px;
+      background: var(--bg);
+    }
+
+    .cite-card {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 34px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .cite-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .cite-header h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .cite-header p {
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      max-width: 580px;
+    }
+
+    .bibtex-box {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      overflow-x: auto;
+    }
+
+    .bibtex-pre {
+      margin: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.62;
+      color: var(--ink);
+    }
+
+    .copy-btn-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .copy-btn-light:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-hover);
+    }
+
+    .copy-btn-light.copied {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .site-footer a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .site-footer a:hover {
+      color: var(--accent-hover);
+    }
+
+    @media (max-width: 920px) {
+      .pkg-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
       }
-      h1.paper-title {
-        font-size: 22px;
+      .pkg-brand-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
       }
-      .paper-author-row {
-        font-size: 12.5px;
-        gap: 8px 14px;
+    }
+
+    @media (max-width: 640px) {
+      .package-section {
+        padding: 52px 18px;
       }
-      #canvas3d {
-        height: 340px;
+      .cite-section {
+        padding: 48px 18px 56px;
       }
-      #canvasPlan {
-        height: 255px;
-      }
-      .viz-topbar {
-        padding: 9px 12px;
-      }
-      .panel-caption {
-        top: 8px;
-        left: 10px;
-      }
-      .panel-caption .cap-main {
-        font-size: 13.5px;
-      }
-      .bibtex-block {
-        font-size: 11px;
-        padding: 12px;
+      .cite-card {
+        padding: 22px 20px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="page">
-    <!-- =================================================================
-         Paper Header: Title, Author, Email, Draft Link
-         ================================================================= -->
-    <header class="paper-hero">
-      <h1 class="paper-title">Planning With Geometry: Designing Algorithms Through Probabilistic Inference</h1>
 
-      <div class="paper-author-row">
-        <span class="author-name"><i class="fa-solid fa-user" aria-hidden="true"></i>Amirabbas Asadi</span>
-        <a class="meta-link" href="https://amirabbasasadi.github.io" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe" aria-hidden="true"></i>amirabbasasadi.github.io</a>
-        <a class="meta-link" href="mailto:amir.asadi78@sharif.edu"><i class="fa-regular fa-envelope" aria-hidden="true"></i>amir.asadi78@sharif.edu</a>
-        <a class="draft-btn" href="https://www.alphaxiv.org/en/pdf/2611.planning-geometry-probabilistic-inference" target="_blank" rel="noopener noreferrer">
-          <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
-          Draft (PDF)
+  <!-- =========================================================================
+       Navigation Bar
+       ========================================================================= -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="nav-left">
+        <a class="nav-brand" href="#intro">
+          <svg width="28" height="25" viewBox="0 0 180 158" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="46" cy="56" r="32" stroke="#389826" stroke-width="5" />
+            <circle cx="46" cy="56" r="20" stroke="#389826" stroke-width="5" />
+            <circle cx="46" cy="56" r="9.5" fill="#389826" />
+            <circle cx="118" cy="70" r="48" stroke="#9558B2" stroke-width="5" />
+            <circle cx="118" cy="70" r="34" stroke="#9558B2" stroke-width="5" />
+            <circle cx="118" cy="70" r="20" stroke="#9558B2" stroke-width="5" />
+            <circle cx="118" cy="70" r="11.5" fill="#9558B2" />
+            <circle cx="62" cy="120" r="20" stroke="#CB3C33" stroke-width="5" />
+            <circle cx="62" cy="120" r="8.5" fill="#CB3C33" />
+            <circle cx="82" cy="28" r="5.5" fill="#4063D8" />
+            <circle cx="158" cy="30" r="5" fill="#4063D8" />
+            <circle cx="73" cy="83" r="6" fill="#4063D8" />
+            <circle cx="22" cy="102" r="5.2" fill="#4063D8" />
+            <circle cx="36" cy="144" r="4.8" fill="#4063D8" />
+            <circle cx="122" cy="134" r="5.2" fill="#4063D8" />
+          </svg>
+          GeometricInference.jl
         </a>
+        <div class="nav-links">
+          <a href="#intro">Overview</a>
+          <a href="#package">Package</a>
+          <a href="https://www.alphaxiv.org/pdf/2611.planning-geometry-probabilistic-inference" target="_blank" rel="noopener noreferrer">Paper</a>
+          <a href="#cite">Cite</a>
+        </div>
+      </div>
+      <div class="nav-right">
+        <a class="nav-icon-link" href="https://github.com/planning-with-geometry/GeometricInference.jl/" target="_blank" rel="noopener noreferrer" title="GitHub Repository" aria-label="GitHub">
+          <i class="fa-brands fa-github"></i>
+        </a>
+        <a class="nav-icon-link" href="https://www.alphaxiv.org/pdf/2611.planning-geometry-probabilistic-inference" target="_blank" rel="noopener noreferrer" title="Read Paper (PDF)" aria-label="Paper PDF">
+          <i class="fa-regular fa-file-lines"></i>
+        </a>
+        <a class="nav-icon-link" href="https://amirabbasasadi.github.io" target="_blank" rel="noopener noreferrer" title="Author Website" aria-label="Author Website">
+          <i class="fa-solid fa-globe"></i>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       Intro Section: Title, Subtitle & Interactive Animated Diagram
+       ========================================================================= -->
+  <section class="intro-section" id="intro">
+    <header class="hero-header">
+      <h1 class="hero-title">Planning with Geometry</h1>
+      <p class="hero-subtitle">Designing Algorithms Through Probabilistic Inference</p>
+
+      <div class="hero-actions">
+        <a class="pill-btn primary" href="https://www.alphaxiv.org/pdf/2611.planning-geometry-probabilistic-inference" target="_blank" rel="noopener noreferrer">
+          <i class="fa-regular fa-file-lines"></i>
+          Read Paper (PDF)
+        </a>
+        <a class="pill-btn secondary" href="https://github.com/planning-with-geometry/GeometricInference.jl/" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-github"></i>
+          GeometricInference.jl
+        </a>
+      </div>
+
+      <div class="hero-author">
+        <span><i class="fa-regular fa-user" style="margin-right:5px;"></i>Amirabbas Asadi</span>
+        <span>·</span>
+        <a href="https://amirabbasasadi.github.io" target="_blank" rel="noopener noreferrer">amirabbasasadi.github.io</a>
+        <span>·</span>
+        <a href="mailto:amir.asadi78@sharif.edu">amir.asadi78@sharif.edu</a>
       </div>
     </header>
 
-    <!-- =================================================================
-         Interactive Tutorial Block
-         ================================================================= -->
-    <section class="interactive-block">
-      <!-- TOP ROW: Geometries (Radio Selection) -->
-      <div class="geo-selector-section">
-        <div class="geo-intro">
-          <p class="geo-intro-text">
-            <strong>Choose a Geometry:</strong> Selecting a geometry means selecting an inference algorithm and selecting a planning method.
-          </p>
+    <!-- Interactive Animated Architecture Diagram -->
+    <div class="diagram-card" id="intro-diagram">
+      <!-- Top Bar: Choose Geometry -->
+      <div class="geo-toolbar">
+        <div class="geo-toolbar-top">
+          <span class="geo-toolbar-label">Choose a Geometry</span>
+          <span class="geo-active-desc" id="geo-active-desc">Isotropic overdamped Langevin transport; particles diffuse across potential barriers.</span>
         </div>
 
-        <div class="geo-row" role="radiogroup" aria-label="Inference Geometries">
-          <label class="geo-card active" style="--accent: var(--c-w2);" data-geo="w2">
-            <input type="radio" name="geometry" id="rad-w2" value="w2" checked />
-            <span class="big-radio" aria-hidden="true"></span>
-            <div class="geo-info">
-              <div class="geo-header">
-                <span class="geo-name">2-Wasserstein</span>
-                <span class="geo-rule">$(-g_\rho,\, 0)$</span>
-              </div>
-              <div class="geo-desc">Isotropic overdamped Langevin transport; particles diffuse across potential barriers.</div>
+        <div class="geo-pills" role="radiogroup" aria-label="Inference Geometries">
+          <label class="geo-pill active" style="--geo-accent: var(--c-w2);" data-geo="w2">
+            <input type="radio" name="geometry" value="w2" checked />
+            <div class="geo-pill-head">
+              <span class="geo-dot"></span>
+              <span class="geo-pill-name">2-Wasserstein</span>
             </div>
+            <span class="geo-pill-rule">$(-g_\rho,\, 0)$</span>
           </label>
 
-          <label class="geo-card" style="--accent: var(--c-pw2);" data-geo="pw2">
-            <input type="radio" name="geometry" id="rad-pw2" value="pw2" />
-            <span class="big-radio" aria-hidden="true"></span>
-            <div class="geo-info">
-              <div class="geo-header">
-                <span class="geo-name">Preconditioned 2-Wasserstein</span>
-                <span class="geo-rule">$(-M g_\rho,\, 0)$</span>
-              </div>
-              <div class="geo-desc">Anisotropic mobility $M$ accelerates exploration along route-switching directions.</div>
+          <label class="geo-pill" style="--geo-accent: var(--c-pw2);" data-geo="pw2">
+            <input type="radio" name="geometry" value="pw2" />
+            <div class="geo-pill-head">
+              <span class="geo-dot"></span>
+              <span class="geo-pill-name">Precond. $W_2$</span>
             </div>
+            <span class="geo-pill-rule">$(-M g_\rho,\, 0)$</span>
           </label>
 
-          <label class="geo-card" style="--accent: var(--c-fr);" data-geo="fr">
-            <input type="radio" name="geometry" id="rad-fr" value="fr" />
-            <span class="big-radio" aria-hidden="true"></span>
-            <div class="geo-info">
-              <div class="geo-header">
-                <span class="geo-name">Fisher–Rao</span>
-                <span class="geo-rule">$(0,\, -\bar{f}_\rho)$</span>
-              </div>
-              <div class="geo-desc">Particle positions stay fixed while weights shift probability mass between wells.</div>
+          <label class="geo-pill" style="--geo-accent: var(--c-fr);" data-geo="fr">
+            <input type="radio" name="geometry" value="fr" />
+            <div class="geo-pill-head">
+              <span class="geo-dot"></span>
+              <span class="geo-pill-name">Fisher–Rao</span>
             </div>
+            <span class="geo-pill-rule">$(0,\, -\bar{f}_\rho)$</span>
           </label>
 
-          <label class="geo-card" style="--accent: var(--c-wfr);" data-geo="wfr">
-            <input type="radio" name="geometry" id="rad-wfr" value="wfr" />
-            <span class="big-radio" aria-hidden="true"></span>
-            <div class="geo-info">
-              <div class="geo-header">
-                <span class="geo-name">Wasserstein–Fisher–Rao</span>
-                <span class="geo-rule">$(-g_\rho,\, -\eta\bar{f}_\rho)$</span>
-              </div>
-              <div class="geo-desc">Particles refine positions and reweight simultaneously without crossing barriers.</div>
+          <label class="geo-pill" style="--geo-accent: var(--c-wfr);" data-geo="wfr">
+            <input type="radio" name="geometry" value="wfr" />
+            <div class="geo-pill-head">
+              <span class="geo-dot"></span>
+              <span class="geo-pill-name">Wasserstein–FR</span>
             </div>
+            <span class="geo-pill-rule">$(-g_\rho,\, -\eta\bar{f}_\rho)$</span>
           </label>
 
-          <label class="geo-card" style="--accent: var(--c-bw);" data-geo="bw">
-            <input type="radio" name="geometry" id="rad-bw" value="bw" />
-            <span class="big-radio" aria-hidden="true"></span>
-            <div class="geo-info">
-              <div class="geo-header">
-                <span class="geo-name">Bures–Wasserstein (Gaussian VI)</span>
-                <span class="geo-rule">$\mathcal{N}(\mu, \Sigma)$</span>
-              </div>
-              <div class="geo-desc">Variational inference on Gaussians; a quadratic wireframe fits the local basin.</div>
+          <label class="geo-pill" style="--geo-accent: var(--c-bw);" data-geo="bw">
+            <input type="radio" name="geometry" value="bw" />
+            <div class="geo-pill-head">
+              <span class="geo-dot"></span>
+              <span class="geo-pill-name">Bures–Wasserstein</span>
             </div>
+            <span class="geo-pill-rule">$\mathcal{N}(\mu, \Sigma)$</span>
           </label>
 
-          <label class="geo-card" style="--accent: var(--c-stein);" data-geo="stein">
-            <input type="radio" name="geometry" id="rad-stein" value="stein" />
-            <span class="big-radio" aria-hidden="true"></span>
-            <div class="geo-info">
-              <div class="geo-header">
-                <span class="geo-name">Stein (SVGD)</span>
-                <span class="geo-rule">$(-\mathcal{K}_\rho g_\rho,\, 0)$</span>
-              </div>
-              <div class="geo-desc">Deterministic kernelized transport; attractive score and repulsive kernel spread particles.</div>
+          <label class="geo-pill" style="--geo-accent: var(--c-stein);" data-geo="stein">
+            <input type="radio" name="geometry" value="stein" />
+            <div class="geo-pill-head">
+              <span class="geo-dot"></span>
+              <span class="geo-pill-name">Stein (SVGD)</span>
             </div>
+            <span class="geo-pill-rule">$(-\mathcal{K}_\rho g_\rho,\, 0)$</span>
           </label>
         </div>
+      </div>
 
-        <!-- Simulation Controls Toolbar -->
-        <div class="controls-panel">
-          <div class="btn-row">
-            <button class="btn primary" id="btn-toggle">Pause</button>
-            <button class="btn" id="btn-reset">Reset</button>
+      <!-- Main Diagram Stage: Problem -> Probabilistic Inference -->
+      <div class="flow-stage">
+        <!-- Block 1: Problem -->
+        <div class="stage-block">
+          <div class="block-header">
+            <div class="block-title-group">
+              <span class="block-badge">1</span>
+              <span class="block-title">Problem</span>
+            </div>
+            <span class="block-hint">Obstacle avoidance ($x_1, x_2$)</span>
           </div>
-          <div class="slider-row">
-            <div class="slider-head">
-              <span>Temperature $T$</span>
-              <span class="val" id="val-T">0.65</span>
+
+          <div class="block-canvas-wrap">
+            <canvas id="canvasPlan"></canvas>
+          </div>
+
+          <div class="well-stats">
+            <div class="well-stats-head">
+              <span>Route Class Mass</span>
+              <span id="active-geo-label" style="text-transform:none; letter-spacing:0;">2-Wasserstein</span>
             </div>
+            <div class="well-bars">
+              <div class="well-item">
+                <div class="well-item-top"><span>▲▲</span><span id="pct-pp">25%</span></div>
+                <div class="well-bar-track"><div class="well-bar-fill" id="bar-pp"></div></div>
+              </div>
+              <div class="well-item">
+                <div class="well-item-top"><span>▲▼</span><span id="pct-pm">25%</span></div>
+                <div class="well-bar-track"><div class="well-bar-fill" id="bar-pm"></div></div>
+              </div>
+              <div class="well-item">
+                <div class="well-item-top"><span>▼▲</span><span id="pct-mp">25%</span></div>
+                <div class="well-bar-track"><div class="well-bar-fill" id="bar-mp"></div></div>
+              </div>
+              <div class="well-item">
+                <div class="well-item-top"><span>▼▼</span><span id="pct-mm">25%</span></div>
+                <div class="well-bar-track"><div class="well-bar-fill" id="bar-mm"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated Flow Connector -->
+        <div class="flow-connector" aria-hidden="true">
+          <span class="flow-connector-label">$\pi_\lambda \propto e^{-U_\lambda / T}$</span>
+          <!-- Horizontal Arrow (Desktop) -->
+          <svg class="flow-svg-h" viewBox="0 0 74 24" fill="none">
+            <line x1="2" y1="12" x2="62" y2="12" class="flow-dash" />
+            <polyline points="56,6 64,12 56,18" stroke="#389898" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <!-- Vertical Arrow (Mobile/Tablet) -->
+          <svg class="flow-svg-v" viewBox="0 0 24 44" fill="none">
+            <line x1="12" y1="2" x2="12" y2="34" class="flow-dash" />
+            <polyline points="6,28 12,36 18,28" stroke="#389898" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="flow-connector-label" style="font-weight:500;">Inference</span>
+        </div>
+
+        <!-- Block 2: Probabilistic Inference -->
+        <div class="stage-block">
+          <div class="block-header">
+            <div class="block-title-group">
+              <span class="block-badge">2</span>
+              <span class="block-title">Probabilistic Inference</span>
+            </div>
+            <span class="block-hint">Drag 3D view to orbit · $U_\lambda(y)$ over $\pi_\lambda(y)$</span>
+          </div>
+
+          <div class="block-canvas-wrap">
+            <canvas id="canvas3d"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Simulation Controls -->
+      <div class="controls-footer">
+        <div class="ctrl-buttons">
+          <button class="ctrl-btn primary" id="btn-toggle" type="button">
+            <i class="fa-solid fa-pause" id="icon-toggle"></i>
+            <span id="txt-toggle">Pause</span>
+          </button>
+          <button class="ctrl-btn" id="btn-reset" type="button">
+            <i class="fa-solid fa-rotate-right"></i>
+            Reset
+          </button>
+        </div>
+
+        <div class="ctrl-sliders">
+          <div class="slider-group">
+            <span class="slider-label">Temperature $T$</span>
             <input type="range" id="slider-T" min="0.20" max="1.60" step="0.05" value="0.65" />
+            <span class="slider-val" id="val-T">0.65</span>
           </div>
-          <div class="slider-row">
-            <div class="slider-head">
-              <span>Obstacle Penalty $\lambda$</span>
-              <span class="val" id="val-lam">4.0</span>
-            </div>
+          <div class="slider-group">
+            <span class="slider-label">Obstacle Penalty $\lambda$</span>
             <input type="range" id="slider-lam" min="1.0" max="6.0" step="0.2" value="4.0" />
+            <span class="slider-val" id="val-lam">4.0</span>
           </div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <!-- MAIN PLOT: 3D Wireframe + Density Heatmap + Plan Schematic -->
-      <main class="right-col">
-        <div class="viz-frame">
-          <div class="viz-topbar">
-            <div class="viz-title">Potential Wireframe, Gibbs Density &amp; Candidate Plans</div>
-            <div class="viz-hint">Drag 3D view to orbit · Base plane shows density $\pi_\lambda \propto e^{-U_\lambda/T}$</div>
-          </div>
+  <!-- =========================================================================
+       Section 2: GeometricInference.jl Package
+       ========================================================================= -->
+  <section class="package-section" id="package">
+    <div class="section-container">
+      <div class="pkg-brand-header">
+        <!-- Reconstructed GeometricInference.jl SVG Logo -->
+        <svg class="pkg-logo-svg" viewBox="0 0 180 158" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GeometricInference.jl logo">
+          <!-- Green concentric circles (top-left) -->
+          <circle cx="46" cy="56" r="32" stroke="#389826" stroke-width="2.1" />
+          <circle cx="46" cy="56" r="20" stroke="#389826" stroke-width="2.1" />
+          <circle cx="46" cy="56" r="8.5" fill="#389826" />
 
-          <div class="canvas-grid">
-            <!-- 3D Wireframe + Density Heatmap Canvas -->
-            <div class="panel-3d">
-              <div class="panel-caption">
-                <div class="cap-main">$U_\lambda(y_1, y_2)$ over $\pi_\lambda(y_1, y_2)$</div>
-                <div class="cap-sub">Four metastable basins: ▲▲, ▲▼, ▼▲, ▼▼</div>
-              </div>
-              <canvas id="canvas3d"></canvas>
-            </div>
+          <!-- Purple concentric circles (right-center) -->
+          <circle cx="118" cy="70" r="48" stroke="#9558B2" stroke-width="2.1" />
+          <circle cx="118" cy="70" r="34" stroke="#9558B2" stroke-width="2.1" />
+          <circle cx="118" cy="70" r="20" stroke="#9558B2" stroke-width="2.1" />
+          <circle cx="118" cy="70" r="10.5" fill="#9558B2" />
 
-            <!-- Plan Schematic + Well Mass -->
-            <div class="panel-plan">
-              <div class="panel-caption">
-                <div class="cap-main">Planning Problem</div>
-                <div class="cap-sub">▲ above &nbsp;·&nbsp; ▼ below &nbsp;·&nbsp; obstacles $x_1, x_2$</div>
-              </div>
-              <canvas id="canvasPlan"></canvas>
+          <!-- Red concentric circles (bottom-left) -->
+          <circle cx="62" cy="120" r="20" stroke="#CB3C33" stroke-width="2.1" />
+          <circle cx="62" cy="120" r="7.5" fill="#CB3C33" />
 
-              <div class="well-stats">
-                <div class="well-stats-title">
-                  <span>Mass by Route Class</span>
-                  <span id="active-geo-label" style="text-transform:none; letter-spacing:0; font-weight:500;">2-Wasserstein</span>
-                </div>
-                <div class="well-bars">
-                  <div class="well-item">
-                    <div class="well-sym">▲▲</div>
-                    <div class="well-bar-track"><div class="well-bar-fill" id="bar-pp"></div></div>
-                    <div class="well-pct" id="pct-pp">25%</div>
-                  </div>
-                  <div class="well-item">
-                    <div class="well-sym">▲▼</div>
-                    <div class="well-bar-track"><div class="well-bar-fill" id="bar-pm"></div></div>
-                    <div class="well-pct" id="pct-pm">25%</div>
-                  </div>
-                  <div class="well-item">
-                    <div class="well-sym">▼▲</div>
-                    <div class="well-bar-track"><div class="well-bar-fill" id="bar-mp"></div></div>
-                    <div class="well-pct" id="pct-mp">25%</div>
-                  </div>
-                  <div class="well-item">
-                    <div class="well-sym">▼▼</div>
-                    <div class="well-bar-track"><div class="well-bar-fill" id="bar-mm"></div></div>
-                    <div class="well-pct" id="pct-mm">25%</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <!-- Blue particle dots -->
+          <circle cx="82" cy="28" r="4.8" fill="#4063D8" />
+          <circle cx="158" cy="30" r="4.2" fill="#4063D8" />
+          <circle cx="73" cy="83" r="5.2" fill="#4063D8" />
+          <circle cx="22" cy="102" r="4.5" fill="#4063D8" />
+          <circle cx="36" cy="144" r="4.0" fill="#4063D8" />
+          <circle cx="122" cy="134" r="4.5" fill="#4063D8" />
+        </svg>
+
+        <div class="pkg-brand-text">
+          <h2>GeometricInference.jl</h2>
+          <p>A Geometric Grammar of Probabilistic Inference</p>
         </div>
-
-        <p class="figure-caption">
-          <strong>Figure 1.</strong>
-          Each point $y = (y_1, y_2)$ on the 3D potential wireframe corresponds to a candidate plan passing above (▲) or below (▼) obstacles $x_1$ and $x_2$.
-          The base heatmap displays the Gibbs target density $\pi_\lambda(y) \propto \exp(-U_\lambda(y)/T)$ with projected particle trajectories.
-          Enabling <strong>Bures–Wasserstein (Gaussian VI)</strong> overlays the evolving Gaussian quadratic wireframe $\mathcal{N}(\mu, \Sigma)$ and its $1\sigma, 2\sigma$ covariance ellipses.
-        </p>
-
-        <div class="paper-eq-bar" style="margin-top: 16px;">
-          <span class="paper-eq-label">Two-Obstacle Potential ($K = 2$)</span>
-          <span>$U_\lambda(y_1, y_2) = \frac{1}{2}\beta(y_1^2 + y_2^2) + \frac{1}{2}\kappa\big(y_1^2 + (y_2 - y_1)^2 + y_2^2\big) + \sum_{i=1}^{2}\lambda_i \exp\!\big(-\frac{y_i^2}{2\sigma^2}\big)$</span>
-        </div>
-      </main>
-    </section>
-
-    <!-- =================================================================
-         Citation Section
-         ================================================================= -->
-    <section class="citation-section">
-      <div class="citation-header">
-        <h2 class="citation-title">Citation</h2>
-        <button class="copy-btn" id="btn-copy-bib" type="button">Copy BibTeX</button>
       </div>
-      <pre class="bibtex-block" id="bibtex-code">@misc{2611.planning-geometry-probabilistic-inference,
+
+      <div class="pkg-grid">
+        <!-- Left Column: 3 Main Steps + Links -->
+        <div>
+          <div class="pkg-steps">
+            <div class="pkg-step">
+              <span class="pkg-step-num">1</span>
+              <div class="pkg-step-body">
+                <h3>Encode your problem as probabilistic inference</h3>
+                <p>Express your planning, optimization, or statistical estimation problem as a target distribution using probabilistic programming languages like Turing.jl.</p>
+              </div>
+            </div>
+
+            <div class="pkg-step">
+              <span class="pkg-step-num">2</span>
+              <div class="pkg-step-body">
+                <h3>Design a geometry for inference</h3>
+                <p>GeometricInference.jl unifies different probabilistic inference methods (such as Overdamped Langevin, Stein Variational Gradient Descent, Variational Inference, and more) using gradient flows over probability measures. The package holds the inference objective fixed, minimizing an energy functional such as the KL divergence to the target distribution, and varies the metric / Onsager operator (optionally projected onto a variational submanifold).</p>
+              </div>
+            </div>
+
+            <div class="pkg-step">
+              <span class="pkg-step-num">3</span>
+              <div class="pkg-step-body">
+                <h3>Let the chosen geometry induce an algorithm for your problem</h3>
+                <p>Compile the geometric flow directly into an executable sampler, turning high-level geometric choices into principled, tailored algorithms.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pkg-actions">
+            <a class="pill-btn primary" href="https://planning-with-geometry.github.io/GeometricInference.jl/" target="_blank" rel="noopener noreferrer">
+              <i class="fa-solid fa-book-open"></i>
+              Documentation
+            </a>
+            <a class="pill-btn secondary" href="https://github.com/planning-with-geometry/GeometricInference.jl/blob/main/src/GeometricInference.jl" target="_blank" rel="noopener noreferrer">
+              <i class="fa-brands fa-github"></i>
+              Package on GitHub
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Julia Code Example -->
+        <div class="code-card">
+          <div class="code-card-header">
+            <div class="code-card-dots">
+              <span style="background:#CB3C33;"></span>
+              <span style="background:#389826;"></span>
+              <span style="background:#9558B2;"></span>
+              <span class="code-card-filename">bayesian_regression.jl</span>
+            </div>
+            <a class="copy-btn" href="https://planning-with-geometry.github.io/GeometricInference.jl/dev/tutorials/turing_demo/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+              <span>Full example</span>
+              <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.7rem;"></i>
+            </a>
+          </div>
+          <pre class="code-pre"><code id="pkg-code-block"><span class="tok-kw">using</span> Turing
+<span class="tok-kw">using</span> GeometricInference
+
+<span class="tok-com"># 1. Define a model in Turing.jl</span>
+<span class="tok-mac">@model</span> <span class="tok-kw">function</span> <span class="tok-fn">bayesian_regression</span>(x, y)
+    α <span class="tok-op">~</span> <span class="tok-type">Normal</span>(<span class="tok-num">0.0</span>, <span class="tok-num">5.0</span>)
+    β <span class="tok-op">~</span> <span class="tok-type">Normal</span>(<span class="tok-num">0.0</span>, <span class="tok-num">5.0</span>)
+    σ <span class="tok-op">~</span> <span class="tok-type">Exponential</span>(<span class="tok-num">1.0</span>)
+    <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-fn">eachindex</span>(y)
+        y[i] <span class="tok-op">~</span> <span class="tok-type">Normal</span>(α <span class="tok-op">+</span> β <span class="tok-op">*</span> x[i], σ)
+    <span class="tok-kw">end</span>
+<span class="tok-kw">end</span>
+
+model <span class="tok-op">=</span> <span class="tok-fn">bayesian_regression</span>(x, y)
+
+<span class="tok-com"># 2. Construct a geometric flow and compile it into a sampler</span>
+flow <span class="tok-op">=</span> <span class="tok-type">GradientFlow</span>(<span class="tok-type">Wasserstein</span>() <span class="tok-op">⊕</span> <span class="tok-num">0.5</span> <span class="tok-op">*</span> <span class="tok-type">FisherRao</span>())
+sampler <span class="tok-op">=</span> <span class="tok-type">GeometricSampler</span>(flow; dt<span class="tok-op">=</span><span class="tok-num">0.002</span>, n_particles<span class="tok-op">=</span><span class="tok-num">80</span>)
+
+<span class="tok-com"># 3. Run inference</span>
+chain <span class="tok-op">=</span> <span class="tok-fn">sample</span>(model, sampler, <span class="tok-num">400</span>)</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       Section 3: Citation
+       ========================================================================= -->
+  <section class="cite-section" id="cite">
+    <div class="cite-card">
+      <div class="cite-header">
+        <div>
+          <h2>Cite This Work</h2>
+          <p>If you use <strong>Planning with Geometry</strong> or <strong>GeometricInference.jl</strong> in your research, please consider citing the paper:</p>
+        </div>
+        <button class="copy-btn-light" type="button" id="btn-copy-bib">
+          <i class="fa-regular fa-copy"></i>
+          <span>Copy BibTeX</span>
+        </button>
+      </div>
+      <div class="bibtex-box">
+        <pre class="bibtex-pre" id="bibtex-block">@misc{2611.planning-geometry-probabilistic-inference,
       title={Planning With Geometry: Designing Algorithms Through Probabilistic Inference},
       author={Amirabbas Asadi},
       year={2026},
       publisher={alphaXiv},
       url={https://www.alphaxiv.org/abs/2611.planning-geometry-probabilistic-inference},
 }</pre>
-    </section>
-  </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    Planning with Geometry · <a href="https://amirabbasasadi.github.io" target="_blank" rel="noopener noreferrer">Amirabbas Asadi</a> · <a href="https://www.alphaxiv.org/pdf/2611.planning-geometry-probabilistic-inference" target="_blank" rel="noopener noreferrer">Paper (PDF)</a> · <a href="https://planning-with-geometry.github.io/GeometricInference.jl/" target="_blank" rel="noopener noreferrer">Docs</a>
+  </footer>
 
   <script>
+    // Copy-to-clipboard helpers for code and BibTeX blocks
+    (function () {
+      function bindCopy(btnId, targetId, defaultLabel) {
+        const btn = document.getElementById(btnId);
+        const target = document.getElementById(targetId);
+        if (!btn || !target) return;
+        btn.addEventListener('click', () => {
+          const text = target.textContent;
+          navigator.clipboard.writeText(text).then(() => {
+            btn.classList.add('copied');
+            btn.innerHTML = '<i class="fa-solid fa-check"></i><span>Copied</span>';
+            setTimeout(() => {
+              btn.classList.remove('copied');
+              btn.innerHTML = '<i class="fa-regular fa-copy"></i><span>' + defaultLabel + '</span>';
+            }, 1800);
+          });
+        });
+      }
+      bindCopy('btn-copy-bib', 'bibtex-block', 'Copy BibTeX');
+    })();
+
     // =========================================================================
-    // 1. Potential U_lambda(y1, y2), Gradient, and Hessian (Example 3.2, K = 2)
+    // 1. Potential U_lambda(y1, y2), Gradient, and Hessian
     // =========================================================================
     const params = {
       beta: 0.42,
@@ -985,15 +1521,52 @@
     // 2. Geometry Samplers & Bures-Wasserstein Gaussian VI
     // =========================================================================
     const GEOS = {
-      w2:    { name: '2-Wasserstein', color: '#462d8c', active: true,  particles: [] },
-      pw2:   { name: 'Preconditioned 2-Wasserstein', color: '#0f766e', active: false, particles: [] },
-      fr:    { name: 'Fisher–Rao', color: '#b45309', active: false, particles: [] },
-      wfr:   { name: 'Wasserstein–Fisher–Rao', color: '#9d174d', active: false, particles: [] },
-      bw:    { name: 'Bures–Wasserstein (Gaussian VI)', color: '#1d4ed8', active: false, particles: [] },
-      stein: { name: 'Stein (SVGD)', color: '#15803d', active: false, particles: [] }
+      w2: {
+        name: '2-Wasserstein',
+        desc: 'Isotropic overdamped Langevin transport; particles diffuse across potential barriers.',
+        color: '#4f46e5',
+        active: true,
+        particles: []
+      },
+      pw2: {
+        name: 'Preconditioned 2-Wasserstein',
+        desc: 'Anisotropic mobility M accelerates exploration along route-switching directions.',
+        color: '#0d9488',
+        active: false,
+        particles: []
+      },
+      fr: {
+        name: 'Fisher–Rao',
+        desc: 'Particle positions stay fixed while weights shift probability mass between wells.',
+        color: '#d97706',
+        active: false,
+        particles: []
+      },
+      wfr: {
+        name: 'Wasserstein–Fisher–Rao',
+        desc: 'Particles refine positions and reweight simultaneously without crossing barriers.',
+        color: '#be185d',
+        active: false,
+        particles: []
+      },
+      bw: {
+        name: 'Bures–Wasserstein (Gaussian VI)',
+        desc: 'Variational inference on Gaussians; a quadratic wireframe fits the local basin.',
+        color: '#2563eb',
+        active: false,
+        particles: []
+      },
+      stein: {
+        name: 'Stein (SVGD)',
+        desc: 'Deterministic kernelized transport; attractive score and repulsive kernel spread particles.',
+        color: '#16a34a',
+        active: false,
+        particles: []
+      }
     };
 
-    // Bures-Wasserstein Gaussian state: N(mu, Sigma)
+    let activeGeoKey = 'w2';
+
     const bwState = {
       mu: [1.35, 1.55],
       S11: 0.72,
@@ -1019,11 +1592,7 @@
       for (let i = 0; i < N_PARTICLES; i++) {
         const y1 = Math.max(-3.6, Math.min(3.6, (Math.random() * 2 - 1) * 3.0));
         const y2 = Math.max(-3.6, Math.min(3.6, (Math.random() * 2 - 1) * 3.0));
-        list.push({
-          y1, y2,
-          w: 1 / N_PARTICLES,
-          trail: [{ y1, y2 }]
-        });
+        list.push({ y1, y2, w: 1 / N_PARTICLES, trail: [{ y1, y2 }] });
       }
       GEOS[key].particles = list;
     }
@@ -1033,21 +1602,17 @@
     }
     resetAll();
 
-    // 9-point Gauss-Hermite cubature for E_q[∇U] and E_q[∇²U]
     const GH_NODES = [-Math.sqrt(3), 0, Math.sqrt(3)];
     const GH_WEIGHTS = [1 / 6, 4 / 6, 1 / 6];
 
     function stepBuresWasserstein(dt) {
       const T = params.T;
       const { mu, S11, S12, S22 } = bwState;
-      // Cholesky of Sigma
       const L11 = Math.sqrt(Math.max(1e-4, S11));
       const L21 = S12 / L11;
       const L22 = Math.sqrt(Math.max(1e-4, S22 - L21 * L21));
 
-      let eg1 = 0, eg2 = 0;
-      let eh11 = 0, eh12 = 0, eh22 = 0;
-
+      let eg1 = 0, eg2 = 0, eh11 = 0, eh12 = 0, eh22 = 0;
       for (let a = 0; a < 3; a++) {
         for (let b = 0; b < 3; b++) {
           const w = GH_WEIGHTS[a] * GH_WEIGHTS[b];
@@ -1056,37 +1621,29 @@
           const y2 = mu[1] + L21 * z1 + L22 * z2;
           const [g1, g2] = gradPotential(y1, y2);
           const [h11, h12, h22] = hessPotential(y1, y2);
-          eg1 += w * g1;
-          eg2 += w * g2;
-          eh11 += w * h11;
-          eh12 += w * h12;
-          eh22 += w * h22;
+          eg1 += w * g1; eg2 += w * g2;
+          eh11 += w * h11; eh12 += w * h12; eh22 += w * h22;
         }
       }
 
-      // Bures-Wasserstein gradient flow:
-      // d(mu)/dt = -E[∇U]
-      // d(Sigma)/dt = -(E[∇²U] Sigma + Sigma E[∇²U]) + 2 T I
       const step = dt * 0.75;
       bwState.mu[0] = Math.max(-3.2, Math.min(3.2, mu[0] - eg1 * step));
       bwState.mu[1] = Math.max(-3.2, Math.min(3.2, mu[1] - eg2 * step));
 
-      // H * S + S * H
       const HS11 = eh11 * S11 + eh12 * S12;
       const HS12 = eh11 * S12 + eh12 * S22;
       const HS21 = eh12 * S11 + eh22 * S12;
       const HS22 = eh12 * S12 + eh22 * S22;
 
-      let nS11 = S11 + (-2 * HS11 + 2 * T) * step;
-      let nS12 = S12 + (-(HS12 + HS21)) * step;
-      let nS22 = S22 + (-2 * HS22 + 2 * T) * step;
+      const nS11 = S11 + (-2 * HS11 + 2 * T) * step;
+      const nS12 = S12 + (-(HS12 + HS21)) * step;
+      const nS22 = S22 + (-2 * HS22 + 2 * T) * step;
 
-      // Project onto SPD with bounded eigenvalues for numerical stability
       const tr = nS11 + nS22;
       const diff = nS11 - nS22;
       const disc = Math.sqrt(diff * diff + 4 * nS12 * nS12);
-      let l1 = Math.max(0.08, Math.min(2.2, 0.5 * (tr + disc)));
-      let l2 = Math.max(0.08, Math.min(2.2, 0.5 * (tr - disc)));
+      const l1 = Math.max(0.08, Math.min(2.2, 0.5 * (tr + disc)));
+      const l2 = Math.max(0.08, Math.min(2.2, 0.5 * (tr - disc)));
       if (disc > 1e-8) {
         const theta = 0.5 * Math.atan2(2 * nS12, diff);
         const c = Math.cos(theta), s = Math.sin(theta);
@@ -1094,61 +1651,7 @@
         bwState.S22 = l1 * s * s + l2 * c * c;
         bwState.S12 = (l1 - l2) * c * s;
       } else {
-        bwState.S11 = l1;
-        bwState.S22 = l2;
-        bwState.S12 = 0;
-      }
-    }
-
-    function stepSimulation(dt) {
-      const T = params.T;
-
-      if (GEOS.w2.active) {
-        const s = Math.sqrt(2 * T * dt);
-        for (const p of GEOS.w2.particles) {
-          const [g1, g2] = gradPotential(p.y1, p.y2);
-          p.y1 = Math.max(-3.6, Math.min(3.6, p.y1 - g1 * dt + s * randn()));
-          p.y2 = Math.max(-3.6, Math.min(3.6, p.y2 - g2 * dt + s * randn()));
-          pushTrail(p);
-        }
-      }
-
-      if (GEOS.pw2.active) {
-        const m11 = 2.6, m12 = 0.85, m22 = 2.6;
-        const L11 = Math.sqrt(m11);
-        const L21 = m12 / L11;
-        const L22 = Math.sqrt(m22 - L21 * L21);
-        const s = Math.sqrt(2 * T * dt);
-        for (const p of GEOS.pw2.particles) {
-          const [g1, g2] = gradPotential(p.y1, p.y2);
-          const n1 = randn(), n2 = randn();
-          p.y1 = Math.max(-3.6, Math.min(3.6, p.y1 - (m11 * g1 + m12 * g2) * dt + s * (L11 * n1)));
-          p.y2 = Math.max(-3.6, Math.min(3.6, p.y2 - (m12 * g1 + m22 * g2) * dt + s * (L21 * n1 + L22 * n2)));
-          pushTrail(p);
-        }
-      }
-
-      if (GEOS.fr.active) {
-        stepFisherRaoWeights(GEOS.fr.particles, dt * 1.4);
-      }
-
-      if (GEOS.wfr.active) {
-        const s = Math.sqrt(2 * T * dt);
-        for (const p of GEOS.wfr.particles) {
-          const [g1, g2] = gradPotential(p.y1, p.y2);
-          p.y1 = Math.max(-3.6, Math.min(3.6, p.y1 - g1 * dt + s * randn()));
-          p.y2 = Math.max(-3.6, Math.min(3.6, p.y2 - g2 * dt + s * randn()));
-          pushTrail(p);
-        }
-        stepFisherRaoWeights(GEOS.wfr.particles, dt * params.eta);
-      }
-
-      if (GEOS.bw.active) {
-        stepBuresWasserstein(dt);
-      }
-
-      if (GEOS.stein.active) {
-        stepSteinSVGD(GEOS.stein.particles, dt);
+        bwState.S11 = l1; bwState.S22 = l2; bwState.S12 = 0;
       }
     }
 
@@ -1157,7 +1660,6 @@
       const n = particles.length;
       if (n === 0) return;
 
-      // Pairwise squared distances for median heuristic bandwidth
       const dist2 = [];
       for (let i = 0; i < n; i++) {
         for (let j = i + 1; j < n; j++) {
@@ -1170,7 +1672,6 @@
       const med = dist2.length > 0 ? dist2[Math.floor(dist2.length / 2)] : 1.0;
       const h2 = Math.max(0.25, med / (2 * Math.log(n + 1)));
 
-      // Precompute gradients ∇U(y_j)
       const grads = particles.map(p => gradPotential(p.y1, p.y2));
       const nextPos = new Array(n);
 
@@ -1181,14 +1682,11 @@
           const pj = particles[j];
           const d1 = pi.y1 - pj.y1;
           const d2 = pi.y2 - pj.y2;
-          const r2 = d1 * d1 + d2 * d2;
-          const k = Math.exp(-r2 / (2 * h2));
-          // Attractive score (-∇U) + repulsive kernel gradient (T * ∇_{y_j} k(y_j, y_i))
+          const k = Math.exp(-(d1 * d1 + d2 * d2) / (2 * h2));
           v1 += k * (-grads[j][0]) + T * (d1 / h2) * k;
           v2 += k * (-grads[j][1]) + T * (d2 / h2) * k;
         }
-        v1 /= n;
-        v2 /= n;
+        v1 /= n; v2 /= n;
         nextPos[i] = [
           Math.max(-3.6, Math.min(3.6, pi.y1 + v1 * dt * 1.8)),
           Math.max(-3.6, Math.min(3.6, pi.y2 + v2 * dt * 1.8))
@@ -1223,21 +1721,64 @@
 
     function pushTrail(p) {
       p.trail.push({ y1: p.y1, y2: p.y2 });
-      if (p.trail.length > 26) p.trail.shift();
+      if (p.trail.length > 24) p.trail.shift();
+    }
+
+    function stepSimulation(dt) {
+      const T = params.T;
+      const k = activeGeoKey;
+
+      if (k === 'w2') {
+        const s = Math.sqrt(2 * T * dt);
+        for (const p of GEOS.w2.particles) {
+          const [g1, g2] = gradPotential(p.y1, p.y2);
+          p.y1 = Math.max(-3.6, Math.min(3.6, p.y1 - g1 * dt + s * randn()));
+          p.y2 = Math.max(-3.6, Math.min(3.6, p.y2 - g2 * dt + s * randn()));
+          pushTrail(p);
+        }
+      } else if (k === 'pw2') {
+        const m11 = 2.6, m12 = 0.85, m22 = 2.6;
+        const L11 = Math.sqrt(m11);
+        const L21 = m12 / L11;
+        const L22 = Math.sqrt(m22 - L21 * L21);
+        const s = Math.sqrt(2 * T * dt);
+        for (const p of GEOS.pw2.particles) {
+          const [g1, g2] = gradPotential(p.y1, p.y2);
+          const n1 = randn(), n2 = randn();
+          p.y1 = Math.max(-3.6, Math.min(3.6, p.y1 - (m11 * g1 + m12 * g2) * dt + s * (L11 * n1)));
+          p.y2 = Math.max(-3.6, Math.min(3.6, p.y2 - (m12 * g1 + m22 * g2) * dt + s * (L21 * n1 + L22 * n2)));
+          pushTrail(p);
+        }
+      } else if (k === 'fr') {
+        stepFisherRaoWeights(GEOS.fr.particles, dt * 1.4);
+      } else if (k === 'wfr') {
+        const s = Math.sqrt(2 * T * dt);
+        for (const p of GEOS.wfr.particles) {
+          const [g1, g2] = gradPotential(p.y1, p.y2);
+          p.y1 = Math.max(-3.6, Math.min(3.6, p.y1 - g1 * dt + s * randn()));
+          p.y2 = Math.max(-3.6, Math.min(3.6, p.y2 - g2 * dt + s * randn()));
+          pushTrail(p);
+        }
+        stepFisherRaoWeights(GEOS.wfr.particles, dt * params.eta);
+      } else if (k === 'bw') {
+        stepBuresWasserstein(dt);
+      } else if (k === 'stein') {
+        stepSteinSVGD(GEOS.stein.particles, dt);
+      }
     }
 
     // =========================================================================
-    // 3. Density Heatmap Cache (Inferno colormap for pi_lambda(y) ∝ exp(-U/T))
+    // 3. Cached 3D Heatmap & Wireframe (Offscreen Buffer for 60fps efficiency)
     // =========================================================================
-    const HEAT_N = 32;
+    const HEAT_N = 30;
     const RANGE = 3.4;
     let heatCache = null;
     let heatDirty = true;
+    let bgDirty = true;
 
-    // Inferno-like colormap stops: black -> deep violet -> magenta -> orange -> bright yellow
     const INFERNO = [
-      [0.00, [10, 7, 22]],
-      [0.22, [66, 10, 104]],
+      [0.00, [15, 12, 34]],
+      [0.22, [68, 15, 110]],
       [0.48, [147, 38, 103]],
       [0.72, [221, 81, 58]],
       [0.88, [251, 164, 10]],
@@ -1251,10 +1792,7 @@
         const [t1, c1] = INFERNO[i + 1];
         if (v >= t0 && v <= t1) {
           const f = (v - t0) / (t1 - t0);
-          const r = Math.round(c0[0] + f * (c1[0] - c0[0]));
-          const g = Math.round(c0[1] + f * (c1[1] - c0[1]));
-          const b = Math.round(c0[2] + f * (c1[2] - c0[2]));
-          return `rgb(${r},${g},${b})`;
+          return `rgb(${Math.round(c0[0] + f * (c1[0] - c0[0]))},${Math.round(c0[1] + f * (c1[1] - c0[1]))},${Math.round(c0[2] + f * (c1[2] - c0[2]))})`;
         }
       }
       return 'rgb(252,255,164)';
@@ -1279,21 +1817,19 @@
       for (let i = 0; i < HEAT_N; i++) {
         const row = [];
         for (let j = 0; j < HEAT_N; j++) {
-          // Normalized Gibbs density in [0, 1]
           const dens = Math.exp(-(vals[i][j] - minU) / T);
-          // Slight gamma lift so low-density regions remain legible
           row.push(infernoColor(Math.pow(dens, 0.72)));
         }
         heatCache.push(row);
       }
       heatDirty = false;
+      bgDirty = true;
     }
 
-    // =========================================================================
-    // 4. 3D Wireframe + Base Density Heatmap + Gaussian VI Wireframe
-    // =========================================================================
     const canvas3d = document.getElementById('canvas3d');
     const ctx3d = canvas3d.getContext('2d');
+    const bgCanvas3d = document.createElement('canvas');
+    const bgCtx3d = bgCanvas3d.getContext('2d');
 
     let camYaw = -0.68;
     let camPitch = 0.54;
@@ -1312,6 +1848,7 @@
       camPitch = Math.max(0.20, Math.min(1.25, camPitch + (e.clientY - lastY) * 0.006));
       lastX = e.clientX;
       lastY = e.clientY;
+      bgDirty = true;
     });
     canvas3d.addEventListener('pointerup', () => { isDragging = false; });
     canvas3d.addEventListener('pointercancel', () => { isDragging = false; });
@@ -1319,16 +1856,12 @@
     function project3D(x, y, z, w, h) {
       const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
       const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
-
       const x1 = x * cy - y * sy;
       const y1 = x * sy + y * cy;
-      const z1 = z;
-
-      const y2 = y1 * cp - z1 * sp;
-      const z2 = y1 * sp + z1 * cp;
-
+      const y2 = y1 * cp - z * sp;
+      const z2 = y1 * sp + z * cp;
       const fov = 9.5;
-      const scale = Math.min(w, h) * 0.132 * (fov / (fov + y2 * 0.35 + 4.0));
+      const scale = Math.min(w, h) * 0.136 * (fov / (fov + y2 * 0.35 + 4.0));
       return {
         sx: w * 0.50 + x1 * scale,
         sy: h * 0.54 - z2 * scale,
@@ -1336,25 +1869,19 @@
       };
     }
 
-    function draw3D() {
+    const zBase = -2.35;
+    const zWireOffset = -0.82;
+    const zScale = 0.36;
+
+    function rebuildStatic3D(w, h, dpr) {
       if (heatDirty) rebuildHeatCache();
+      bgCanvas3d.width = Math.round(w * dpr);
+      bgCanvas3d.height = Math.round(h * dpr);
+      bgCtx3d.save();
+      bgCtx3d.scale(dpr, dpr);
+      bgCtx3d.clearRect(0, 0, w, h);
 
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas3d.getBoundingClientRect();
-      if (canvas3d.width !== Math.round(rect.width * dpr) || canvas3d.height !== Math.round(rect.height * dpr)) {
-        canvas3d.width = Math.round(rect.width * dpr);
-        canvas3d.height = Math.round(rect.height * dpr);
-      }
-      const w = rect.width, h = rect.height;
-      ctx3d.save();
-      ctx3d.scale(dpr, dpr);
-      ctx3d.clearRect(0, 0, w, h);
-
-      const zBase = -2.35;      // Base plane for density heatmap
-      const zWireOffset = -0.85; // Elevated wireframe potential above heatmap
-      const zScale = 0.36;
-
-      // 1) Draw Base Density Heatmap on z = zBase
+      // 1) Base Density Heatmap
       const hPts = [];
       for (let i = 0; i <= HEAT_N; i++) {
         const row = [];
@@ -1366,31 +1893,103 @@
         hPts.push(row);
       }
 
-      ctx3d.lineJoin = 'round';
-      ctx3d.lineWidth = 1.05;
+      bgCtx3d.lineJoin = 'round';
+      bgCtx3d.lineWidth = 1.05;
       for (let i = 0; i < HEAT_N; i++) {
         for (let j = 0; j < HEAT_N; j++) {
-          const p00 = hPts[i][j];
-          const p10 = hPts[i + 1][j];
-          const p11 = hPts[i + 1][j + 1];
-          const p01 = hPts[i][j + 1];
+          const p00 = hPts[i][j], p10 = hPts[i + 1][j];
+          const p11 = hPts[i + 1][j + 1], p01 = hPts[i][j + 1];
           const col = heatCache[i][j];
-          ctx3d.beginPath();
-          ctx3d.moveTo(p00.sx, p00.sy);
-          ctx3d.lineTo(p10.sx, p10.sy);
-          ctx3d.lineTo(p11.sx, p11.sy);
-          ctx3d.lineTo(p01.sx, p01.sy);
-          ctx3d.closePath();
-          ctx3d.fillStyle = col;
-          ctx3d.fill();
-          ctx3d.strokeStyle = col;
-          ctx3d.stroke();
+          bgCtx3d.beginPath();
+          bgCtx3d.moveTo(p00.sx, p00.sy);
+          bgCtx3d.lineTo(p10.sx, p10.sy);
+          bgCtx3d.lineTo(p11.sx, p11.sy);
+          bgCtx3d.lineTo(p01.sx, p01.sy);
+          bgCtx3d.closePath();
+          bgCtx3d.fillStyle = col;
+          bgCtx3d.fill();
+          bgCtx3d.strokeStyle = col;
+          bgCtx3d.stroke();
         }
       }
 
-      // 2) Draw projected particle trails on the base heatmap plane (like image-(4).webp)
-      for (const [key, geo] of Object.entries(GEOS)) {
-        if (!geo.active || key === 'fr' || key === 'bw') continue;
+      // Axis labels on base plane
+      bgCtx3d.font = '600 12.5px "Inter", sans-serif';
+      bgCtx3d.fillStyle = '#334155';
+      const lblY1 = project3D(RANGE + 0.45, 0, zBase, w, h);
+      const lblY2 = project3D(0, RANGE + 0.45, zBase, w, h);
+      bgCtx3d.fillText('y₁', lblY1.sx - 6, lblY1.sy + 4);
+      bgCtx3d.fillText('y₂', lblY2.sx - 6, lblY2.sy + 4);
+
+      // 2) Main 3D Potential Wireframe
+      const N = 24;
+      const grid = [];
+      for (let i = 0; i <= N; i++) {
+        const row = [];
+        const y1 = -RANGE + (2 * RANGE * i) / N;
+        for (let j = 0; j <= N; j++) {
+          const y2 = -RANGE + (2 * RANGE * j) / N;
+          const u = Math.min(7.5, potential(y1, y2));
+          row.push(project3D(y1, y2, u * zScale + zWireOffset, w, h));
+        }
+        grid.push(row);
+      }
+
+      bgCtx3d.lineWidth = 0.85;
+      for (let i = 0; i <= N; i++) {
+        bgCtx3d.beginPath();
+        for (let j = 0; j <= N; j++) {
+          const pt = grid[i][j];
+          if (j === 0) bgCtx3d.moveTo(pt.sx, pt.sy);
+          else bgCtx3d.lineTo(pt.sx, pt.sy);
+        }
+        bgCtx3d.strokeStyle = (i === N / 2) ? 'rgba(51, 65, 85, 0.36)' : 'rgba(51, 65, 85, 0.19)';
+        bgCtx3d.stroke();
+      }
+      for (let j = 0; j <= N; j++) {
+        bgCtx3d.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const pt = grid[i][j];
+          if (i === 0) bgCtx3d.moveTo(pt.sx, pt.sy);
+          else bgCtx3d.lineTo(pt.sx, pt.sy);
+        }
+        bgCtx3d.strokeStyle = (j === N / 2) ? 'rgba(51, 65, 85, 0.36)' : 'rgba(51, 65, 85, 0.19)';
+        bgCtx3d.stroke();
+      }
+
+      bgCtx3d.restore();
+      bgDirty = false;
+    }
+
+    function draw3D() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas3d.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas3d.width !== targetW || canvas3d.height !== targetH) {
+        canvas3d.width = targetW;
+        canvas3d.height = targetH;
+        bgDirty = true;
+      }
+
+      const w = rect.width, h = rect.height;
+      if (bgDirty || heatDirty) {
+        rebuildStatic3D(w, h, dpr);
+      }
+
+      ctx3d.save();
+      ctx3d.clearRect(0, 0, targetW, targetH);
+      ctx3d.drawImage(bgCanvas3d, 0, 0);
+      ctx3d.scale(dpr, dpr);
+
+      const geo = GEOS[activeGeoKey];
+
+      // Projected particle trails on base heatmap
+      if (activeGeoKey !== 'fr' && activeGeoKey !== 'bw') {
+        ctx3d.strokeStyle = hexToRgba(geo.color, 0.55);
+        ctx3d.lineWidth = 1.15;
         for (const p of geo.particles) {
           if (p.trail.length < 2) continue;
           ctx3d.beginPath();
@@ -1400,84 +1999,12 @@
             if (k === 0) ctx3d.moveTo(tproj.sx, tproj.sy);
             else ctx3d.lineTo(tproj.sx, tproj.sy);
           }
-          ctx3d.strokeStyle = hexToRgba(geo.color, 0.55);
-          ctx3d.lineWidth = 1.15;
           ctx3d.stroke();
         }
       }
 
-      // 3) If Bures-Wasserstein is active, draw 1σ & 2σ covariance ellipses on the base heatmap
-      if (GEOS.bw.active) {
-        const { mu, S11, S12, S22 } = bwState;
-        const L11 = Math.sqrt(Math.max(1e-4, S11));
-        const L21 = S12 / L11;
-        const L22 = Math.sqrt(Math.max(1e-4, S22 - L21 * L21));
-        for (const [rad, dash, alpha] of [[2.0, [5, 4], 0.75], [1.0, [], 0.95]]) {
-          ctx3d.beginPath();
-          ctx3d.setLineDash(dash);
-          for (let k = 0; k <= 40; k++) {
-            const a = (2 * Math.PI * k) / 40;
-            const c = Math.cos(a) * rad, s = Math.sin(a) * rad;
-            const y1 = mu[0] + L11 * c;
-            const y2 = mu[1] + L21 * c + L22 * s;
-            const pt = project3D(y1, y2, zBase + 0.03, w, h);
-            if (k === 0) ctx3d.moveTo(pt.sx, pt.sy);
-            else ctx3d.lineTo(pt.sx, pt.sy);
-          }
-          ctx3d.strokeStyle = `rgba(96, 165, 250, ${alpha})`;
-          ctx3d.lineWidth = rad === 1.0 ? 2.0 : 1.3;
-          ctx3d.stroke();
-        }
-        ctx3d.setLineDash([]);
-      }
-
-      // Axis labels on base plane
-      ctx3d.font = '600 13px "Inter", sans-serif';
-      ctx3d.fillStyle = '#1a1628';
-      const lblY1 = project3D(RANGE + 0.45, 0, zBase, w, h);
-      const lblY2 = project3D(0, RANGE + 0.45, zBase, w, h);
-      ctx3d.fillText('y₁', lblY1.sx - 6, lblY1.sy + 4);
-      ctx3d.fillText('y₂', lblY2.sx - 6, lblY2.sy + 4);
-
-      // 4) Draw Main 3D Potential Wireframe floating above the heatmap
-      const N = 26;
-      const grid = [];
-      for (let i = 0; i <= N; i++) {
-        const row = [];
-        const y1 = -RANGE + (2 * RANGE * i) / N;
-        for (let j = 0; j <= N; j++) {
-          const y2 = -RANGE + (2 * RANGE * j) / N;
-          const u = Math.min(7.5, potential(y1, y2));
-          const p = project3D(y1, y2, u * zScale + zWireOffset, w, h);
-          row.push(p);
-        }
-        grid.push(row);
-      }
-
-      ctx3d.lineWidth = 0.8;
-      for (let i = 0; i <= N; i++) {
-        ctx3d.beginPath();
-        for (let j = 0; j <= N; j++) {
-          const pt = grid[i][j];
-          if (j === 0) ctx3d.moveTo(pt.sx, pt.sy);
-          else ctx3d.lineTo(pt.sx, pt.sy);
-        }
-        ctx3d.strokeStyle = (i === N / 2) ? 'rgba(60, 45, 110, 0.38)' : 'rgba(60, 45, 110, 0.22)';
-        ctx3d.stroke();
-      }
-      for (let j = 0; j <= N; j++) {
-        ctx3d.beginPath();
-        for (let i = 0; i <= N; i++) {
-          const pt = grid[i][j];
-          if (i === 0) ctx3d.moveTo(pt.sx, pt.sy);
-          else ctx3d.lineTo(pt.sx, pt.sy);
-        }
-        ctx3d.strokeStyle = (j === N / 2) ? 'rgba(60, 45, 110, 0.38)' : 'rgba(60, 45, 110, 0.22)';
-        ctx3d.stroke();
-      }
-
-      // 5) Bures-Wasserstein Gaussian Quadratic Wireframe placed on the main wireframe
-      if (GEOS.bw.active) {
+      // Bures-Wasserstein Gaussian VI ellipses & quadratic wireframe
+      if (activeGeoKey === 'bw') {
         const { mu, S11, S12, S22 } = bwState;
         const det = Math.max(1e-5, S11 * S22 - S12 * S12);
         const inv11 = S22 / det, inv12 = -S12 / det, inv22 = S11 / det;
@@ -1486,8 +2013,25 @@
         const L22 = Math.sqrt(Math.max(1e-4, S22 - L21 * L21));
         const uMu = Math.min(7.5, potential(mu[0], mu[1]));
 
-        const GN = 12;
-        const maxR = 2.0;
+        // 1σ & 2σ covariance ellipses on base plane
+        for (const [rad, dash, alpha] of [[2.0, [5, 4], 0.75], [1.0, [], 0.95]]) {
+          ctx3d.beginPath();
+          ctx3d.setLineDash(dash);
+          for (let k = 0; k <= 36; k++) {
+            const a = (2 * Math.PI * k) / 36;
+            const c = Math.cos(a) * rad, s = Math.sin(a) * rad;
+            const pt = project3D(mu[0] + L11 * c, mu[1] + L21 * c + L22 * s, zBase + 0.03, w, h);
+            if (k === 0) ctx3d.moveTo(pt.sx, pt.sy);
+            else ctx3d.lineTo(pt.sx, pt.sy);
+          }
+          ctx3d.strokeStyle = `rgba(96, 165, 250, ${alpha})`;
+          ctx3d.lineWidth = rad === 1.0 ? 2.0 : 1.3;
+          ctx3d.stroke();
+        }
+        ctx3d.setLineDash([]);
+
+        // Quadratic wireframe
+        const GN = 12, maxR = 2.0;
         const gGrid = [];
         for (let i = 0; i <= GN; i++) {
           const row = [];
@@ -1507,7 +2051,7 @@
           gGrid.push(row);
         }
 
-        ctx3d.strokeStyle = 'rgba(29, 78, 216, 0.62)';
+        ctx3d.strokeStyle = 'rgba(37, 99, 235, 0.62)';
         ctx3d.lineWidth = 1.15;
         for (let i = 0; i <= GN; i++) {
           ctx3d.beginPath();
@@ -1517,9 +2061,7 @@
             if (cell.r2 <= maxR * maxR + 0.25) {
               if (!started) { ctx3d.moveTo(cell.proj.sx, cell.proj.sy); started = true; }
               else ctx3d.lineTo(cell.proj.sx, cell.proj.sy);
-            } else {
-              started = false;
-            }
+            } else started = false;
           }
           ctx3d.stroke();
         }
@@ -1531,95 +2073,88 @@
             if (cell.r2 <= maxR * maxR + 0.25) {
               if (!started) { ctx3d.moveTo(cell.proj.sx, cell.proj.sy); started = true; }
               else ctx3d.lineTo(cell.proj.sx, cell.proj.sy);
-            } else {
-              started = false;
-            }
+            } else started = false;
           }
           ctx3d.stroke();
         }
 
-        // Mean marker μ on the wireframe
         const muProj = project3D(mu[0], mu[1], uMu * zScale + zWireOffset + 0.09, w, h);
         ctx3d.beginPath();
         ctx3d.arc(muProj.sx, muProj.sy, 5.5, 0, Math.PI * 2);
-        ctx3d.fillStyle = '#1d4ed8';
+        ctx3d.fillStyle = '#2563eb';
         ctx3d.fill();
         ctx3d.lineWidth = 1.8;
         ctx3d.strokeStyle = '#ffffff';
         ctx3d.stroke();
-      }
-
-      // 6) Draw Particles on the 3D wireframe surface (depth sorted)
-      const drawList = [];
-      for (const [key, geo] of Object.entries(GEOS)) {
-        if (!geo.active || key === 'bw') continue;
-        for (const p of geo.particles) {
+      } else {
+        // Particles on wireframe (depth sorted)
+        const drawList = geo.particles.map(p => {
           const u = Math.min(7.5, potential(p.y1, p.y2));
-          const proj = project3D(p.y1, p.y2, u * zScale + zWireOffset + 0.06, w, h);
-          drawList.push({ key, geo, p, proj });
-        }
-      }
-      drawList.sort((a, b) => b.proj.depth - a.proj.depth);
+          return { p, proj: project3D(p.y1, p.y2, u * zScale + zWireOffset + 0.06, w, h) };
+        });
+        drawList.sort((a, b) => b.proj.depth - a.proj.depth);
 
-      for (const { key, geo, p, proj } of drawList) {
-        const weightFactor = (key === 'fr' || key === 'wfr') ? Math.sqrt(p.w * N_PARTICLES) : 1.0;
-        const r = Math.max(2.3, Math.min(9.5, 4.2 * weightFactor));
-        ctx3d.beginPath();
-        ctx3d.arc(proj.sx, proj.sy, r, 0, Math.PI * 2);
-        ctx3d.fillStyle = hexToRgba(geo.color, 0.92);
-        ctx3d.fill();
+        const fillCol = hexToRgba(geo.color, 0.92);
+        ctx3d.fillStyle = fillCol;
         ctx3d.lineWidth = 1.3;
         ctx3d.strokeStyle = '#ffffff';
-        ctx3d.stroke();
+        for (const { p, proj } of drawList) {
+          const wf = (activeGeoKey === 'fr' || activeGeoKey === 'wfr') ? Math.sqrt(p.w * N_PARTICLES) : 1.0;
+          const r = Math.max(2.3, Math.min(9.5, 4.2 * wf));
+          ctx3d.beginPath();
+          ctx3d.arc(proj.sx, proj.sy, r, 0, Math.PI * 2);
+          ctx3d.fill();
+          ctx3d.stroke();
+        }
       }
 
       ctx3d.restore();
     }
 
     // =========================================================================
-    // 5. Schematic Illustration of Plans
+    // 4. Problem Block: Obstacle Avoidance Schematic
     // =========================================================================
     const canvasPlan = document.getElementById('canvasPlan');
     const ctxP = canvasPlan.getContext('2d');
 
     function drawPlanSchematic() {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvasPlan.getBoundingClientRect();
-      if (canvasPlan.width !== Math.round(rect.width * dpr) || canvasPlan.height !== Math.round(rect.height * dpr)) {
-        canvasPlan.width = Math.round(rect.width * dpr);
-        canvasPlan.height = Math.round(rect.height * dpr);
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvasPlan.width !== targetW || canvasPlan.height !== targetH) {
+        canvasPlan.width = targetW;
+        canvasPlan.height = targetH;
       }
+
       const w = rect.width, h = rect.height;
       ctxP.save();
       ctxP.scale(dpr, dpr);
       ctxP.clearRect(0, 0, w, h);
 
-      const padL = 44, padR = 44;
-      const x0 = padL;
-      const xL = w - padR;
+      const padL = 42, padR = 42;
+      const x0 = padL, xL = w - padR;
       const x1 = x0 + (xL - x0) / 3;
       const x2 = x0 + (2 * (xL - x0)) / 3;
-      const midY = h * 0.56;
+      const midY = h * 0.54;
       const yScale = h * 0.115;
 
-      // Dashed axes
-      ctxP.strokeStyle = '#9ca3af';
+      // Subtle dashed axes
+      ctxP.strokeStyle = '#cbd5e1';
       ctxP.lineWidth = 1.1;
       ctxP.setLineDash([4, 4]);
       ctxP.beginPath();
-      ctxP.moveTo(x0 - 12, midY);
-      ctxP.lineTo(xL + 16, midY);
-      ctxP.stroke();
-      ctxP.beginPath();
-      ctxP.moveTo(x0, midY + h * 0.30);
-      ctxP.lineTo(x0, midY - h * 0.31);
+      ctxP.moveTo(x0 - 10, midY); ctxP.lineTo(xL + 14, midY);
+      ctxP.moveTo(x0, midY + h * 0.34); ctxP.lineTo(x0, midY - h * 0.35);
       ctxP.stroke();
       ctxP.setLineDash([]);
 
       // Arrowheads
       ctxP.beginPath();
-      ctxP.moveTo(xL + 11, midY - 4); ctxP.lineTo(xL + 16, midY); ctxP.lineTo(xL + 11, midY + 4);
-      ctxP.moveTo(x0 - 4, midY - h * 0.31 + 5); ctxP.lineTo(x0, midY - h * 0.31); ctxP.lineTo(x0 + 4, midY - h * 0.31 + 5);
+      ctxP.moveTo(xL + 9, midY - 3.5); ctxP.lineTo(xL + 14, midY); ctxP.lineTo(xL + 9, midY + 3.5);
+      ctxP.moveTo(x0 - 3.5, midY - h * 0.35 + 5); ctxP.lineTo(x0, midY - h * 0.35); ctxP.lineTo(x0 + 3.5, midY - h * 0.35 + 5);
       ctxP.stroke();
 
       const dx = (x1 - x0) * 0.45;
@@ -1636,124 +2171,97 @@
         ctxP.stroke();
       }
 
-      // Draw particle trajectories
-      for (const [key, geo] of Object.entries(GEOS)) {
-        if (!geo.active || key === 'bw') continue;
+      const geo = GEOS[activeGeoKey];
+      if (activeGeoKey === 'bw') {
+        const { mu, S11, S22 } = bwState;
+        const s1 = Math.sqrt(S11), s2 = Math.sqrt(S22);
+        strokePlan(mu[0] + s1, mu[1] + s2, 'rgba(37, 99, 235, 0.25)', 1.2);
+        strokePlan(mu[0] - s1, mu[1] - s2, 'rgba(37, 99, 235, 0.25)', 1.2);
+        strokePlan(mu[0] + s1, mu[1] - s2, 'rgba(37, 99, 235, 0.15)', 1.0);
+        strokePlan(mu[0] - s1, mu[1] + s2, 'rgba(37, 99, 235, 0.15)', 1.0);
+        strokePlan(mu[0], mu[1], 'rgba(37, 99, 235, 0.92)', 2.6);
+      } else {
         for (const p of geo.particles) {
-          const wRatio = (key === 'fr' || key === 'wfr') ? (p.w * N_PARTICLES) : 1.0;
-          const alpha = Math.max(0.06, Math.min(0.62, 0.24 * wRatio));
-          const lw = Math.max(0.7, Math.min(2.8, 1.3 * Math.sqrt(wRatio)));
+          const wRatio = (activeGeoKey === 'fr' || activeGeoKey === 'wfr') ? (p.w * N_PARTICLES) : 1.0;
+          const alpha = Math.max(0.06, Math.min(0.64, 0.26 * wRatio));
+          const lw = Math.max(0.75, Math.min(2.8, 1.35 * Math.sqrt(wRatio)));
           strokePlan(p.y1, p.y2, hexToRgba(geo.color, alpha), lw);
         }
       }
 
-      // Draw Bures-Wasserstein Gaussian VI mean plan + ±1σ envelope
-      if (GEOS.bw.active) {
-        const { mu, S11, S12, S22 } = bwState;
-        const s1 = Math.sqrt(S11), s2 = Math.sqrt(S22);
-        // Subtle ±1σ trajectories
-        strokePlan(mu[0] + s1, mu[1] + s2, 'rgba(29, 78, 216, 0.26)', 1.2);
-        strokePlan(mu[0] - s1, mu[1] - s2, 'rgba(29, 78, 216, 0.26)', 1.2);
-        strokePlan(mu[0] + s1, mu[1] - s2, 'rgba(29, 78, 216, 0.16)', 1.0);
-        strokePlan(mu[0] - s1, mu[1] + s2, 'rgba(29, 78, 216, 0.16)', 1.0);
-        // Bold mean trajectory
-        strokePlan(mu[0], mu[1], 'rgba(29, 78, 216, 0.92)', 2.6);
-      }
-
       // Obstacles x1, x2
-      const obsR = Math.min(23, (xL - x0) * 0.085);
+      const obsR = Math.min(22, (xL - x0) * 0.088);
       for (const [ox, label] of [[x1, 'x₁'], [x2, 'x₂']]) {
         ctxP.beginPath();
         ctxP.arc(ox, midY, obsR, 0, Math.PI * 2);
-        ctxP.fillStyle = '#ddd6f3';
+        ctxP.fillStyle = '#e6f4f4';
         ctxP.fill();
-        ctxP.lineWidth = 1.5;
-        ctxP.strokeStyle = '#3b2a6e';
+        ctxP.lineWidth = 1.6;
+        ctxP.strokeStyle = '#2c7a7b';
         ctxP.stroke();
 
-        ctxP.font = '500 13.5px "Inter", sans-serif';
-        ctxP.fillStyle = '#1a1628';
+        ctxP.font = '600 12.5px "Inter", sans-serif';
+        ctxP.fillStyle = '#0f172a';
         ctxP.textAlign = 'center';
-        ctxP.fillText(label, ox, midY + obsR + 16);
+        ctxP.fillText(label, ox, midY + obsR + 15);
       }
 
       // Start (0,0) and Goal (L,0)
       for (const [px, lbl, align] of [[x0, '(0, 0)', 'right'], [xL, '(L, 0)', 'left']]) {
         ctxP.beginPath();
         ctxP.arc(px, midY, 4.2, 0, Math.PI * 2);
-        ctxP.fillStyle = '#462d8c';
+        ctxP.fillStyle = '#0f172a';
         ctxP.fill();
 
-        ctxP.font = '500 12px "Inter", sans-serif';
-        ctxP.fillStyle = '#1a1628';
+        ctxP.font = '500 11.5px "Inter", sans-serif';
+        ctxP.fillStyle = '#475569';
         ctxP.textAlign = align;
-        ctxP.fillText(lbl, align === 'right' ? px - 6 : px + 6, midY + 19);
+        ctxP.fillText(lbl, align === 'right' ? px - 6 : px + 6, midY + 18);
       }
 
       // Axis labels
-      ctxP.font = '600 13px "Inter", sans-serif';
-      ctxP.fillStyle = '#524c66';
+      ctxP.font = '600 12px "Inter", sans-serif';
+      ctxP.fillStyle = '#64748b';
       ctxP.textAlign = 'center';
-      ctxP.fillText('y', x0, midY - h * 0.31 - 7);
-      ctxP.fillText('x', xL + 21, midY - 6);
+      ctxP.fillText('y', x0, midY - h * 0.35 - 6);
+      ctxP.fillText('x', xL + 19, midY - 5);
 
       ctxP.restore();
     }
 
     // =========================================================================
-    // 6. Well Occupancy Stats (including Gaussian VI quadrant mass)
+    // 5. Route Class Mass Stats
     // =========================================================================
     function updateWellStats() {
-      const activeKeys = Object.keys(GEOS).filter(k => GEOS[k].active);
-      const labelEl = document.getElementById('active-geo-label');
-      if (activeKeys.length === 0) {
-        labelEl.textContent = 'None selected';
-        ['pp', 'pm', 'mp', 'mm'].forEach(id => {
-          document.getElementById('bar-' + id).style.width = '0%';
-          document.getElementById('pct-' + id).textContent = '0%';
-        });
-        return;
-      }
-
-      const primaryKey = activeKeys[0];
-      labelEl.textContent = activeKeys.length === 1 ? GEOS[primaryKey].name : `${activeKeys.length} geometries (avg)`;
-      const barColor = activeKeys.length === 1 ? GEOS[primaryKey].color : '#462d8c';
+      const geo = GEOS[activeGeoKey];
+      document.getElementById('active-geo-label').textContent = geo.name;
 
       let pp = 0, pm = 0, mp = 0, mm = 0, total = 0;
-      for (const k of activeKeys) {
-        if (k === 'bw') {
-          // Estimate quadrant probabilities of N(mu, Sigma) on a small 9x9 grid
-          const { mu, S11, S12, S22 } = bwState;
-          const L11 = Math.sqrt(Math.max(1e-4, S11));
-          const L21 = S12 / L11;
-          const L22 = Math.sqrt(Math.max(1e-4, S22 - L21 * L21));
-          let bpp = 0, bpm = 0, bmp = 0, bmm = 0, btot = 0;
-          for (let a = -3; a <= 3; a++) {
-            const z1 = a * 0.65;
-            const w1 = Math.exp(-0.5 * z1 * z1);
-            for (let b = -3; b <= 3; b++) {
-              const z2 = b * 0.65;
-              const w = w1 * Math.exp(-0.5 * z2 * z2);
-              const y1 = mu[0] + L11 * z1;
-              const y2 = mu[1] + L21 * z1 + L22 * z2;
-              if (y1 >= 0 && y2 >= 0) bpp += w;
-              else if (y1 >= 0 && y2 < 0) bpm += w;
-              else if (y1 < 0 && y2 >= 0) bmp += w;
-              else bmm += w;
-              btot += w;
-            }
-          }
-          pp += bpp / btot; pm += bpm / btot; mp += bmp / btot; mm += bmm / btot;
-          total += 1;
-        } else {
-          for (const p of GEOS[k].particles) {
-            const w = p.w;
-            if (p.y1 >= 0 && p.y2 >= 0) pp += w;
-            else if (p.y1 >= 0 && p.y2 < 0) pm += w;
-            else if (p.y1 < 0 && p.y2 >= 0) mp += w;
+      if (activeGeoKey === 'bw') {
+        const { mu, S11, S12, S22 } = bwState;
+        const L11 = Math.sqrt(Math.max(1e-4, S11));
+        const L21 = S12 / L11;
+        const L22 = Math.sqrt(Math.max(1e-4, S22 - L21 * L21));
+        for (let a = -3; a <= 3; a++) {
+          const z1 = a * 0.65, w1 = Math.exp(-0.5 * z1 * z1);
+          for (let b = -3; b <= 3; b++) {
+            const z2 = b * 0.65, w = w1 * Math.exp(-0.5 * z2 * z2);
+            const y1 = mu[0] + L11 * z1;
+            const y2 = mu[1] + L21 * z1 + L22 * z2;
+            if (y1 >= 0 && y2 >= 0) pp += w;
+            else if (y1 >= 0 && y2 < 0) pm += w;
+            else if (y1 < 0 && y2 >= 0) mp += w;
             else mm += w;
             total += w;
           }
+        }
+      } else {
+        for (const p of geo.particles) {
+          if (p.y1 >= 0 && p.y2 >= 0) pp += p.w;
+          else if (p.y1 >= 0 && p.y2 < 0) pm += p.w;
+          else if (p.y1 < 0 && p.y2 >= 0) mp += p.w;
+          else mm += p.w;
+          total += p.w;
         }
       }
 
@@ -1762,46 +2270,50 @@
         const pct = Math.round(v * 100);
         const bar = document.getElementById('bar-' + id);
         bar.style.width = pct + '%';
-        bar.style.background = barColor;
+        bar.style.backgroundColor = geo.color;
         document.getElementById('pct-' + id).textContent = pct + '%';
       }
     }
 
     function hexToRgba(hex, alpha) {
       const n = parseInt(hex.slice(1), 16);
-      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-      return `rgba(${r},${g},${b},${alpha})`;
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
     }
 
     // =========================================================================
-    // 7. UI Wiring, BibTeX Copy & Animation Loop
+    // 6. UI Wiring & Visibility-Aware Animation Loop
     // =========================================================================
-    const geoCards = document.querySelectorAll('.geo-card');
-    geoCards.forEach(card => {
-      const key = card.dataset.geo;
-      const rad = card.querySelector('input[type="radio"]');
+    const geoPills = document.querySelectorAll('.geo-pill');
+    const descEl = document.getElementById('geo-active-desc');
+
+    geoPills.forEach(pill => {
+      const key = pill.dataset.geo;
+      const rad = pill.querySelector('input[type="radio"]');
       rad.addEventListener('change', () => {
         if (!rad.checked) return;
-        for (const k of Object.keys(GEOS)) {
-          GEOS[k].active = (k === key);
-        }
-        geoCards.forEach(c => {
-          c.classList.toggle('active', c.dataset.geo === key);
-        });
+        activeGeoKey = key;
+        geoPills.forEach(p => p.classList.toggle('active', p.dataset.geo === key));
+        descEl.textContent = GEOS[key].desc;
         initParticlesForGeo(key);
         updateWellStats();
       });
     });
 
     let running = true;
+    let isVisible = true;
     const btnToggle = document.getElementById('btn-toggle');
+    const iconToggle = document.getElementById('icon-toggle');
+    const txtToggle = document.getElementById('txt-toggle');
+
     btnToggle.addEventListener('click', () => {
       running = !running;
-      btnToggle.textContent = running ? 'Pause' : 'Resume';
+      txtToggle.textContent = running ? 'Pause' : 'Resume';
+      iconToggle.className = running ? 'fa-solid fa-pause' : 'fa-solid fa-play';
     });
 
     document.getElementById('btn-reset').addEventListener('click', () => {
-      resetAll();
+      initParticlesForGeo(activeGeoKey);
+      updateWellStats();
     });
 
     const sliderT = document.getElementById('slider-T');
@@ -1820,35 +2332,23 @@
       heatDirty = true;
     });
 
-    const btnCopyBib = document.getElementById('btn-copy-bib');
-    btnCopyBib.addEventListener('click', async () => {
-      const text = document.getElementById('bibtex-code').textContent;
-      try {
-        await navigator.clipboard.writeText(text);
-        btnCopyBib.textContent = 'Copied!';
-        btnCopyBib.classList.add('copied');
-        setTimeout(() => {
-          btnCopyBib.textContent = 'Copy BibTeX';
-          btnCopyBib.classList.remove('copied');
-        }, 1800);
-      } catch {
-        const range = document.createRange();
-        range.selectNodeContents(document.getElementById('bibtex-code'));
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-      }
-    });
+    // Pause rendering when diagram scrolls out of viewport
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        isVisible = entries[0].isIntersecting;
+      }, { threshold: 0.05 });
+      observer.observe(document.getElementById('intro-diagram'));
+    }
 
     let frameCount = 0;
     function loop() {
-      if (running) {
-        stepSimulation(0.022);
+      if (isVisible) {
+        if (running) stepSimulation(0.022);
+        draw3D();
+        drawPlanSchematic();
+        if (frameCount % 8 === 0) updateWellStats();
+        frameCount++;
       }
-      draw3D();
-      drawPlanSchematic();
-      if (frameCount % 6 === 0) updateWellStats();
-      frameCount++;
       requestAnimationFrame(loop);
     }
     loop();
